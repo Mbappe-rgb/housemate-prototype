@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { billView, relLabel } from './billView'
+import { billView } from './billView'
 import type { Bill, Share } from './bills'
 
 const T = '2026-11-01T12:00:00Z'
@@ -34,8 +34,7 @@ describe('billView as a housemate', () => {
     expect(v.head).toBe('You owe')
     expect(v.amountCents).toBe(12000)
     expect(v.status).toBe('Due Nov 14, in 3 days')
-    expect(v.cardAction).toBe('pay')
-    expect(v.cardStatus).toBe('Due Sat, Nov 14')
+    expect(v.pill).toEqual({ kind: 'text', text: 'Pay to Ola' })
     expect(v.pinned).toEqual({ kind: 'pay', text: 'Send $120 to Ola' })
   })
   it('waits for the payer after I send', () => {
@@ -44,7 +43,7 @@ describe('billView as a housemate', () => {
     expect(v.status).toBe('Waiting for Ola to confirm')
     expect(v.tone).toBe('wait')
     expect(v.pinned).toEqual({ kind: 'waiting', text: 'Waiting for Ola' })
-    expect(v.cardAction).toBe('paid')
+    expect(v.pill).toEqual({ kind: 'wait', text: 'Sent' })
   })
   it('shows paid once confirmed', () => {
     const v = billView(internet({ me: s(12000, 'paid') }), 'me', today, nameOf)
@@ -56,7 +55,7 @@ describe('billView as a housemate', () => {
     const v = billView(internet({}, { dueDate: '2026-11-05' }), 'me', today, nameOf)
     expect(v.status).toBe('Overdue since Nov 5')
     expect(v.tone).toBe('late')
-    expect(v.cardStatus).toBe('Past due')
+    expect(v.cardTone).toBe('late')
   })
 })
 
@@ -67,13 +66,12 @@ describe('billView as the payer', () => {
     expect(v.head).toBe('You’re paying')
     expect(v.amountCents).toBe(48000)
     expect(v.pinned).toEqual({ kind: 'payProvider', text: 'Pay $480 for internet' })
-    expect(v.cardAction).toBe('confirm')
+    expect(v.pill).toEqual({ kind: 'text', text: 'You’re paying' })
   })
   it('asks me to confirm one payment', () => {
     const v = asOla({ ola: s(12000, 'paid'), ben: s(12000, 'sent') })
     expect(v.pinned).toEqual({ kind: 'confirm', text: '1 payment to confirm', memberId: 'ben' })
-    expect(v.cardStatus).toBe('1 to confirm')
-    expect(v.cardAction).toBe('confirm')
+    expect(v.pill).toEqual({ kind: 'wait', text: '1 to confirm' })
   })
   it('asks me to review several', () => {
     const v = asOla({ ola: s(12000, 'paid'), ben: s(12000, 'sent'), dave: s(12000, 'sent') })
@@ -91,15 +89,6 @@ describe('billView as the payer', () => {
     expect(v.status).toBe('All settled')
     expect(v.tone).toBe('ok')
     expect(v.pinned).toBeNull()
-    expect(v.cardAction).toBe('paid')
-  })
-})
-
-describe('relLabel', () => {
-  it('reads like the prototype', () => {
-    expect(relLabel('2026-11-10', today)).toBe('Past due')
-    expect(relLabel('2026-11-11', today)).toBe('Due today')
-    expect(relLabel('2026-11-12', today)).toBe('Due tomorrow')
-    expect(relLabel('2026-11-18', today)).toBe('Due Wed, Nov 18')
+    expect(v.pill).toEqual({ kind: 'ok', text: 'Paid' })
   })
 })

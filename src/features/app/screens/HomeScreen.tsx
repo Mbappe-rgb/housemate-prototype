@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from '../../../components/Icon'
 import { amountOwed, amountOwedToMe, isTodo, sortByDue, toConfirm } from '../../../lib/bills'
-import { addDays } from '../../../lib/dates'
+import { addDays, greeting } from '../../../lib/dates'
 import { formatMoneyExact } from '../../../lib/money'
 import { memberById, useHouse } from '../../house/house'
 import { BillCard, ChoreCard, Empty, Sec } from '../parts'
@@ -11,7 +11,7 @@ import { HeroGlow } from '../HeroGlow'
 
 /**
  * The sheet over the hero rises to the top first, then its content scrolls (v5 "sheet detents").
- * p goes 0 (resting at 35%) to 1 (risen to 10%); released halfway, it snaps to the nearest end.
+ * p goes 0 (resting at 40%) to 1 (risen to 10%); released halfway, it snaps to the nearest end.
  */
 function useRisingSheet(dash: React.RefObject<HTMLDivElement | null>, sheet: React.RefObject<HTMLDivElement | null>) {
   const p = useRef(0)
@@ -31,7 +31,7 @@ function useRisingSheet(dash: React.RefObject<HTMLDivElement | null>, sheet: Rea
       snapTimer = window.setTimeout(() => d.classList.remove('snap'), 420)
     }
     const step = (dy: number, e: Event) => {
-      const range = d.clientHeight * 0.25
+      const range = d.clientHeight * 0.3
       let v = p.current
       let used = false
       if (dy > 0 && v < 1) {
@@ -117,9 +117,7 @@ export function HomeScreen() {
       <div className="hero2">
         <HeroGlow />
         <div className="hrow">
-          <h1 className="hey">
-            <span>Hey,</span> {house.me.name}
-          </h1>
+          <h1 className="hey">{greeting()}</h1>
           <button type="button" className="cbtn" onClick={ui.openNotifications} aria-label={alerts ? `Notifications, ${alerts} new` : 'Notifications'}>
             <Icon name="bell" size={22} />
             {alerts > 0 && <i className="dot" aria-hidden="true" />}
@@ -142,26 +140,22 @@ export function HomeScreen() {
         </div>
       </div>
 
-      <div className="sh2 white" ref={sheet}>
+      <div className="sh2" ref={sheet}>
         <button type="button" className="grab" onClick={toggle} aria-label="Expand or collapse" />
         <div className="bal">
           <button type="button" onClick={() => goSchedule('month', 'bills')}>
+            <i className="bdot out" aria-hidden="true" />
             <span>
               <small>You owe</small>
-              <i className="bi2 out" aria-hidden="true">
-                <Icon name="minus" size={16} />
-              </i>
+              <b>{formatMoneyExact(amountOwed(house.bills, me))}</b>
             </span>
-            <b>{formatMoneyExact(amountOwed(house.bills, me))}</b>
           </button>
           <button type="button" onClick={() => goSchedule('month', 'bills')}>
+            <i className="bdot" aria-hidden="true" />
             <span>
               <small>You are owed</small>
-              <i className="bi2" aria-hidden="true">
-                <Icon name="plus" size={16} />
-              </i>
+              <b>{formatMoneyExact(amountOwedToMe(house.bills, me))}</b>
             </span>
-            <b>{formatMoneyExact(amountOwedToMe(house.bills, me))}</b>
           </button>
         </div>
 

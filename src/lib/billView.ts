@@ -25,11 +25,10 @@ export type BillView = {
   /** status line under the bill name */
   status: string
   tone: Tone
-  /** bill card subtitle after "Pay to X •" */
-  cardStatus: string
+  /** 'late' turns the bill card's due date into "Past due" */
   cardTone: Tone
-  /** bill card button */
-  cardAction: 'pay' | 'confirm' | 'paid' | null
+  /** bottom right of the bill card: plain text ("Pay to Ola"), or an amber or green pill */
+  pill: { kind: 'text' | 'wait' | 'ok'; text: string }
   pinned: PinnedAction
 }
 
@@ -80,25 +79,11 @@ export function billView(
   }
 
   // Bill card
-  let cardStatus: string
-  let cardTone: Tone = ''
-  if (iPay && confirmList.length) {
-    cardStatus = `${confirmList.length} to confirm`
-    cardTone = 'wait'
-  } else if (todo) {
-    cardStatus = relLabel(bill.dueDate, today)
-    cardTone = late ? 'late' : ''
-  } else if (!iPay && myStatus === 'sent') {
-    cardStatus = 'Sent, waiting'
-    cardTone = 'wait'
-  } else {
-    cardStatus = 'Paid'
-  }
-  // Housemate owes: "Pay this bill". Payer: "Confirm bill paid" while the provider isn't paid,
-  // or while someone has sent money to confirm. Otherwise a "Paid" chip.
-  let cardAction: BillView['cardAction'] = 'paid'
-  if (todo) cardAction = iPay ? 'confirm' : 'pay'
-  else if (iPay && confirmList.length) cardAction = 'confirm'
+  let pill: BillView['pill']
+  if (iPay && confirmList.length) pill = { kind: 'wait', text: `${confirmList.length} to confirm` }
+  else if (todo) pill = { kind: 'text', text: iPay ? 'You’re paying' : `Pay to ${payer}` }
+  else if (!iPay && myStatus === 'sent') pill = { kind: 'wait', text: 'Sent' }
+  else pill = { kind: 'ok', text: 'Paid' }
 
   // Pinned action (same order as the prototype)
   let pinned: PinnedAction = null
@@ -126,20 +111,8 @@ export function billView(
     amountCents: iPay ? bill.totalCents : shareOf(bill, me),
     status: settled && iPay ? 'All settled' : status,
     tone: settled && iPay ? 'ok' : tone,
-    cardStatus,
-    cardTone,
-    cardAction,
+    cardTone: late ? 'late' : '',
+    pill,
     pinned,
   }
-}
-
-/** "Past due", "Due today", "Due tomorrow", "Due Sat, Nov 14" */
-export function relLabel(due: ISODate, today: ISODate): string {
-  const diff = daysBetween(today, due)
-  if (diff < 0) return 'Past due'
-  if (diff === 0) return 'Due today'
-  if (diff === 1) return 'Due tomorrow'
-  const d = new Date(`${due}T12:00:00Z`)
-  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]
-  return `Due ${wd}, ${shortDate(due)}`
 }

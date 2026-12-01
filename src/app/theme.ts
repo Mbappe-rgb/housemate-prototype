@@ -23,6 +23,6 @@ export function useTheme(theme: string | null | undefined) {
     const t = normalizeTheme(theme)
     document.documentElement.dataset.theme = t
     const color = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color || '#F4F4F1')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color || '#F4F4F6')
   }, [theme])
 }

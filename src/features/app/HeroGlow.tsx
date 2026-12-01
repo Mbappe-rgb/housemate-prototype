@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// Generative hero from the v5 prototype: domain-warped glow in the theme colours (--h1, --h2, --h3),
+// Generative hero from the v5 prototype: a vertical gradient of the theme colours (--h1, --h2, --h3), gently warped,
 // three layers of drifting particles, film grain. Capped at 30fps; a still frame under reduced
 // motion; if WebGL isn't available the CSS gradient behind it shows instead.
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
@@ -10,17 +10,13 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.02+vec2(1.7,9.2);a*=.5;}return s;}
 float pts(vec2 uv,float sc,float sp,float t,vec2 dir){vec2 q=uv*sc+dir*t*sp;vec2 id=floor(q),f=fract(q)-.5;float r=h(id);vec2 o=(vec2(h(id+3.1),h(id+7.7))-.5)*.6;float d=length(f-o);float tw=.55+.45*sin(t*(.8+2.*r)+r*40.);return step(.55,r)*smoothstep(.06+.05*r,0.,d)*tw;}
 void main(){vec2 uv=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 p=vec2(uv.x*a,uv.y);float t=T;
-vec3 base=mix(C1*.17,C2*.22,uv.y);vec3 gc=mix(C3,C2,.3),cc=mix(C3,vec3(1.),.5);
 vec2 w=vec2(fbm(p*1.6+vec2(t*.05,-t*.03)),fbm(p*1.6+vec2(5.2-t*.04,1.3+t*.05)));
-vec2 c=vec2(a*(.98+.02*sin(t*.11)),.34+.06*sin(t*.13));
-vec2 q=p+(w-.5)*.55;float d=length((q-c)*vec2(.78,1.12));
-float glow=exp(-d*2.3);float core=exp(-d*6.);
-float wisp=fbm(p*2.2+vec2(-t*.06,t*.04)+w)*exp(-length((p-c-vec2(-.35,.2))*vec2(.6,1.))*2.2);
-vec3 col=base+gc*(glow*.85+wisp*.4)+cc*core*.5;
-float fall=smoothstep(.2,1.,length(uv-vec2(1.,.3)));col*=1.-.18*fall;
+float y=clamp(1.-uv.y+(w.x-.5)*.22+.03*sin(t*.13+uv.x*3.),0.,1.);
+vec3 col=mix(C1*.75,C2,smoothstep(.05,.62,y));col=mix(col,C3,smoothstep(.62,.95,y)*(.75+.5*(uv.x-.5)+.3*w.y));
+vec3 cc=mix(C3,vec3(1.),.5);
 float pa=pts(uv*vec2(a,1.),9.,.12,t,vec2(-.4,.55))+.8*pts(uv*vec2(a,1.)+.37,16.,.08,t,vec2(-.25,.4))+.6*pts(uv*vec2(a,1.)+.81,26.,.06,t,vec2(-.15,.3));
-col+=cc*pa*(.12+.9*glow)*.85;
-float gr=(h(gl_FragCoord.xy+fract(t*7.)*61.)-.5)*.07;col+=gr;
+col+=cc*pa*.3;
+float gr=(h(gl_FragCoord.xy+fract(t*7.)*61.)-.5)*.05;col+=gr;
 gl_FragColor=vec4(col,1.);}`
 
 /** Turn any CSS colour into [r, g, b] in 0..1 by painting one pixel. */
@@ -36,12 +32,14 @@ function cssColorToRgb(value: string): [number, number, number] {
 }
 
 export function HeroGlow() {
-  const ref = useRef<HTMLCanvasElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const canvas = ref.current
-    const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
-    if (!canvas || !gl) return
+    // A fresh canvas per mount: a canvas keeps its context, even after cleanup has closed it
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
+    if (!ref.current || !gl) return
+    ref.current.append(canvas)
 
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!
@@ -54,7 +52,7 @@ export function HeroGlow() {
     gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT))
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      canvas.style.display = 'none'
+      canvas.remove()
       return
     }
     gl.useProgram(program)
@@ -105,8 +103,9 @@ export function HeroGlow() {
     return () => {
       cancelAnimationFrame(raf)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
+      canvas.remove()
     }
   }, [])
 
-  return <canvas ref={ref} className="glc" aria-hidden="true" />
+  return <div ref={ref} className="glc" aria-hidden="true" />
 }

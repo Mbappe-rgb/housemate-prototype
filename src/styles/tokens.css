@@ -2,16 +2,16 @@
    Forest is the default. Components never hard-code a colour; they use these tokens. */
 :root,
 :root[data-theme='forest'] {
-  --page: #e6e9e0;
+  --page: #e6e7eb;
   --sheet: #fff;
-  --bg: #f4f4f1;
-  --card: #fcfcfa;
-  --soft: #f1f1ee;
-  --panel: #f8f8f6; /* inner panels in sheets (payment progress, account details) */
+  --bg: #f4f4f6;
+  --card: #fff;
+  --soft: #edeff3;
+  --panel: #f9f9fb; /* inner panels in sheets (payment progress, account details) */
   --ink: #0b0b0b;
-  --mute: #8a8a86;
-  --faint: #b3b3ae;
-  --line: #e8e8e3;
+  --mute: #85868d;
+  --faint: #b1b3ba;
+  --line: #e6e7ec;
   --btn: #0b0b0b;
   --on: #fff;
   --acc: #3b9b4e;
@@ -19,15 +19,15 @@
   --chipl: #c9e186;
   --warn: #d9822b;
   --dng: #e5534b;
-  --h1: #2e4a27;
-  --h2: #587a38;
-  --h3: #b8d07e;
+  --h1: #10281c;
+  --h2: #3f8a50;
+  --h3: #9bd362;
   --hink: #fff;
   --hmute: rgba(255, 255, 255, 0.62);
   --hg: rgba(255, 255, 255, 0.14);
   --hgl: rgba(255, 255, 255, 0.3);
-  --glass: rgba(255, 255, 255, 0.82);
-  --sh: rgba(30, 50, 20, 0.28);
+  --glass: rgba(255, 255, 255, 0.9);
+  --sh: rgba(30, 34, 48, 0.2);
   color-scheme: light;
 }
 
@@ -49,9 +49,9 @@
   --chipl: #587a38;
   --warn: #f0b35e;
   --dng: #ff7b72;
-  --h1: #0e1b0e;
-  --h2: #1f3a1b;
-  --h3: #3d5e2b;
+  --h1: #08120c;
+  --h2: #1c4429;
+  --h3: #4f7d38;
   --hink: #fff;
   --hmute: rgba(255, 255, 255, 0.6);
   --hg: rgba(255, 255, 255, 0.1);
@@ -59,14 +59,18 @@
   --glass: rgba(26, 31, 25, 0.82);
   --sh: rgba(0, 0, 0, 0.7);
   color-scheme: dark;
+  --ok-ink: #7bd08c;
+  --amber-ink: #f0b35e;
+  --amber-on: #2a1a00;
+  --red-ink: #ff8f87;
 }
 
 :root[data-theme='lilac'] {
   --page: #ebe7f6;
   --sheet: #fff;
-  --bg: #f6f4fb;
+  --bg: #f5f3fa;
   --card: #fff;
-  --soft: #f1edf9;
+  --soft: #eeebf6;
   --panel: #faf9fd;
   --ink: #1e1535;
   --mute: #8a82a3;
@@ -98,6 +102,12 @@
   --amber-ink: #9a5b00;
   --amber-on: #f7e7ca;
   --red-ink: #b42f2f;
+  --log: color-mix(in srgb, var(--dng) 72%, var(--ink));
   --ghost: color-mix(in srgb, var(--ink) 8%, transparent);
-  --rounded: ui-rounded, 'SF Pro Rounded', 'SF Pro Display', Inter, system-ui, sans-serif;
+  --raise: 0 4px 14px -8px var(--sh), 0 1px 2px rgba(20, 24, 40, 0.03);
+  --font: Inter, system-ui, -apple-system, sans-serif;
 }
+
+/* Fonts (Profile > Font). Set on <html data-font>. */
+:root[data-font='jakarta'] { --font: 'Plus Jakarta Sans', system-ui, sans-serif; }
+:root[data-font='rounded'] { --font: ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif; }

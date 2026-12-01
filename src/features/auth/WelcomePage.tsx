@@ -4,7 +4,7 @@ import { useTheme } from '../../app/theme'
 import { ChoresIllustration, OweIllustration, SplitIllustration } from './illustrations'
 
 const SLIDES = [
-  { title: 'See what you owe at a glance', text: 'One balance and one list. Know what’s due this week without asking around.', Art: OweIllustration },
+  { title: 'See what you owe at a glance', text: 'One balance, one list. Know what’s due this week without asking around.', Art: OweIllustration },
   { title: 'Split fairly, pay with proof', text: 'Share a bill evenly or your way. Attach a receipt so everyone sees who has paid.', Art: SplitIllustration },
   { title: 'Chores without the nagging', text: 'Share the load, tick it off, and keep the peace at home.', Art: ChoresIllustration },
 ]
@@ -14,22 +14,20 @@ const AUTO_MS = 4800
 export function WelcomePage() {
   useTheme('forest')
   const [i, setI] = useState(0)
-  const lastTap = useRef(0)
+  const [taps, setTaps] = useState(0)
   const startX = useRef<number | null>(null)
 
   const go = useCallback((n: number) => {
-    lastTap.current = Date.now()
+    setTaps((t) => t + 1)
     setI(((n % SLIDES.length) + SLIDES.length) % SLIDES.length)
   }, [])
 
-  // Auto-advance; a manual change resets the timer. Paused when the user prefers less motion.
+  // Auto-advance; changing slide or tapping starts the wait again. Off when the user prefers less motion.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => {
-      if (Date.now() - lastTap.current >= AUTO_MS) setI((x) => (x + 1) % SLIDES.length)
-    }, 600)
-    return () => window.clearInterval(timer)
-  }, [])
+    const timer = window.setTimeout(() => setI((x) => (x + 1) % SLIDES.length), AUTO_MS)
+    return () => window.clearTimeout(timer)
+  }, [i, taps])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,11 +49,9 @@ export function WelcomePage() {
         if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1))
       }}
     >
-      <div className="flow" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
+      <button type="button" className="inx" onClick={() => go(i + 1)}>
+        Next
+      </button>
       <div className="iview" aria-hidden="true">
         <div className="itrack" style={{ transform: `translateX(-${i * 100}%)` }}>
           {SLIDES.map(({ title, Art }) => (
@@ -67,7 +63,9 @@ export function WelcomePage() {
       </div>
       <div className="idots" role="tablist" aria-label="Slides">
         {SLIDES.map((s, n) => (
-          <button key={s.title} type="button" role="tab" aria-selected={n === i} aria-current={n === i} aria-label={`Slide ${n + 1}`} onClick={() => go(n)} />
+          <button key={s.title} type="button" role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}`} onClick={() => go(n)}>
+            <i key={n === i ? taps : undefined} />
+          </button>
         ))}
       </div>
       <div className="isheet">
@@ -80,10 +78,10 @@ export function WelcomePage() {
           ))}
         </div>
         <div className="iauth">
-          <Link to="/login" className="btn">
+          <Link to="/login" className="btn lt">
             Log in
           </Link>
-          <Link to="/privacy" className="btn out">
+          <Link to="/privacy" className="btn">
             Sign up
           </Link>
         </div>

@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
-import { StatusTile } from '../../components/Avatar'
 import { Icon, type IconName } from '../../components/Icon'
-import { statusOf, type Bill, type Chore } from '../../lib/bills'
+import { settledCount, type Bill, type Chore } from '../../lib/bills'
 import { billView } from '../../lib/billView'
 import { shortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
-import { hueFor, memberById, nameFor, useHouse } from '../house/house'
-import { choreDay, remindedFn, tileLabel, tileStatus } from './billHelpers'
+import { memberById, nameFor, useHouse } from '../house/house'
+import { choreDay, remindedFn } from './billHelpers'
 import { useAppUI } from './ui'
 
 /** "Due soon" heading with an optional "See all". */
@@ -33,70 +32,42 @@ export function Empty({ title, text, icon = 'calendar' }: { title: string; text:
   )
 }
 
-export function BillTiles({ bill, size = 'sm' }: { bill: Bill; size?: 'sm' | 'md' }) {
-  const house = useHouse()
-  const ids = [...house.members.map((m) => m.id).filter((id) => bill.shares[id]), ...Object.keys(bill.shares).filter((id) => !memberById(house, id))]
-  return (
-    <>
-      {ids.map((id) => (
-        <StatusTile key={id} name={memberById(house, id)?.name ?? '?'} hue={hueFor(house, id)} status={tileStatus(bill, id)} size={size} label={tileLabel(house, bill, id)} />
-      ))}
-    </>
-  )
-}
-
-/** Bill card (Home, Schedule): name, who you pay, due, amount, every housemate's status, one action. */
+/** Bill card (Home, Schedule): title, amount, due date, "n/4 settled", and a status. The whole card opens the bill. */
 export function BillCard({ bill }: { bill: Bill }) {
   const house = useHouse()
   const ui = useAppUI()
   const v = billView(bill, house.me.id, house.today, (id) => memberById(house, id)?.name ?? 'a former housemate', remindedFn(house, bill.id))
-  const payer = memberById(house, bill.payerId)?.name ?? 'a former housemate'
-  const open = () => ui.openBill(bill.id)
+  const { settled, total } = settledCount(bill)
+  const all = settled === total
   return (
-    <article className="bcard" onClick={open}>
-      <div className="bh">
-        <div className="bt">
-          <div className="bti">
+    <button type="button" className="bcard" onClick={() => ui.openBill(bill.id)}>
+      <span className="bh">
+        <span className="bt">
+          <span className="bti">
             <span className="be" aria-hidden="true">
               {bill.emoji}
             </span>
             <b>{bill.name}</b>
-          </div>
-          <small>
-            {v.iPay ? 'You’re paying' : `Pay to ${payer}`} •{' '}
-            <span className={v.cardTone === 'late' ? 'pd' : v.cardTone === 'wait' ? 'cfm' : ''}>{v.cardStatus}</span>
-          </small>
-        </div>
+          </span>
+          <small>{v.cardTone === 'late' ? <span className="pd">Past due · {shortDate(bill.dueDate)}</span> : `Due ${shortDate(bill.dueDate)}`}</small>
+        </span>
         <b className="bamt">{formatMoney(v.amountCents)}</b>
-      </div>
-      <div className="bf">
-        <div className="avs3">
-          <BillTiles bill={bill} />
-        </div>
-        {v.cardAction === 'pay' && (
-          <button type="button" className="btnb" onClick={(e) => (e.stopPropagation(), open())}>
-            Pay this bill
-          </button>
+      </span>
+      <span className="bf">
+        <span className={`bst ${all ? 'ok' : ''}`}>
+          {all && <Icon name="check" size={14} />}
+          {all ? 'All settled' : `${settled}/${total} settled`}
+        </span>
+        {v.pill.kind === 'text' ? (
+          <span className="bto">{v.pill.text}</span>
+        ) : (
+          <span className={`paidchip ${v.pill.kind === 'wait' ? 'wt' : ''}`}>
+            <Icon name={v.pill.kind === 'wait' ? 'clock' : 'check'} size={12} />
+            {v.pill.text}
+          </span>
         )}
-        {v.cardAction === 'confirm' && (
-          <button type="button" className="btnb sec" onClick={(e) => (e.stopPropagation(), open())}>
-            Confirm bill paid
-          </button>
-        )}
-        {v.cardAction === 'paid' &&
-          (statusOf(bill, house.me.id) === 'sent' ? (
-            <span className="paidchip wt">
-              <Icon name="clock" size={12} />
-              Sent
-            </span>
-          ) : (
-            <span className="paidchip">
-              <Icon name="check" size={12} />
-              Paid
-            </span>
-          ))}
-      </div>
-    </article>
+      </span>
+    </button>
   )
 }
 

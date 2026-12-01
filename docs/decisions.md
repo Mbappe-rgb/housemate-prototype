@@ -2,6 +2,20 @@
 
 Short record of product and technical decisions, newest first. Each one says what we chose and why.
 
+## 2026-12-01: v6 design update
+
+Follows `docs/design/v6-screen-map.pdf`. Where its tables and its newer screenshots disagree, the screenshots and the
+"Changes since" section win. The v6.4 style guide it mentions wasn't available, so colours were sampled from the screenshots.
+
+- Cooler grey palette, solid sheets (grey surface, white cards), simplified bill cards.
+- Invite and Reports are pages with their own address, and the calendar is part of Schedule's address, so the
+  phone's Back button closes them.
+- **Font choice is saved on the phone**, not in the database, so this update needs no migration.
+- **Kept although the design doesn't show them:** the theme picker (Profile > Settings), resetting the invite link,
+  removing a housemate, and join requests and reminders on Home.
+- **Placeholders, as in the prototype:** editing the household shows a toast. "Send to email" on a report waits for
+  Phase 7, and "Send invites" opens the person's own email app until then.
+
 ## 2026-11-22: v5 redesign
 
 The app now follows the v5 prototype, screen map and style guide in `docs/design/`. All earlier features stay.

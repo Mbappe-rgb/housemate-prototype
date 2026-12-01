@@ -15,7 +15,7 @@ type AuthPageProps = {
 
 /**
  * Logged-out and setup pages (v5): a gradient header with an optional back button, title and one line,
- * over a white sheet that holds the form. Buttons sit at the bottom (put <Spacer /> above them).
+ * over a soft grey sheet that holds the form. Buttons sit at the bottom (put <Spacer /> above them).
  */
 export function AuthPage({ title, subtitle, back, step, children }: AuthPageProps) {
   // Before sign-in there's no saved theme, so these pages use the default
@@ -37,7 +37,7 @@ export function AuthPage({ title, subtitle, back, step, children }: AuthPageProp
         <h1 className="hh">{title}</h1>
         {subtitle && <p className="hs">{subtitle}</p>}
       </div>
-      <div className="sh2 white pg">
+      <div className="sh2 pg">
         {step ? (
           <div className="dots2" aria-label={`Step ${step} of 3`}>
             {[1, 2, 3].map((i) => (

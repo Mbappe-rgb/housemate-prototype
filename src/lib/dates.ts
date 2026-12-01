@@ -132,9 +132,11 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
   return days === 1 ? 'Yesterday' : `${days} days ago`
 }
 
+/** The small line at the top of Home, by time of day. */
 export function greeting(now: Date = new Date()): string {
   const h = now.getHours()
+  if (h < 5 || h >= 22) return 'Night owl mode'
   if (h < 12) return 'Good morning'
-  if (h < 18) return 'Good afternoon'
+  if (h < 17) return 'Afternoon check-in'
   return 'Good evening'
 }

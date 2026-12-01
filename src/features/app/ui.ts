@@ -11,6 +11,7 @@ export type AppUI = {
   openEditProfile: () => void
   openMember: (memberId: string) => void
   openReports: () => void
+  openInvite: () => void
   confirmLeave: () => void
   confirmRemove: (memberId: string) => void
 }

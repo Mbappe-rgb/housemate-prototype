@@ -436,6 +436,7 @@ function Pinned({ bill, action, onPay, onReview }: { bill: Bill; action: NonNull
   switch (action.kind) {
     case 'pay':
     case 'payProvider':
+      if (action.kind === 'pay') tone = 't-k' // a housemate paying: black, with drifting chevrons
       button = (
         <button type="button" className="nbt" onClick={onPay}>
           Pay
@@ -574,13 +575,14 @@ function Settings({ bill, back, onDeleted }: { bill: Bill; back: () => void; onD
   )
 }
 
-function CopyRow({ label, value }: { label: string; value: string }) {
+/** A value with a copy icon. `copy` is what's copied when it differs from what's shown ($120 copies 120). */
+function CopyRow({ label, value, copy = value }: { label: string; value: string; copy?: string }) {
   const toast = useToast()
   return (
     <div className="ar">
       <span>{label}</span>
       <em>{value}</em>
-      <button type="button" className="cpi" onClick={() => copyText(value, toast)} aria-label={`Copy ${label.toLowerCase()}`}>
+      <button type="button" className="cpi" onClick={() => copyText(copy, toast)} aria-label={`Copy ${label.toLowerCase()}`}>
         <Icon name="copy" size={18} />
       </button>
     </div>
@@ -600,11 +602,13 @@ function PayTo({ bill, back }: { bill: Bill; back: () => void }) {
 
   return (
     <>
-      <BackTop title={iPay ? 'Your payment details' : `Pay to ${name}`} subtitle={bill.name} back={back} />
+      <button type="button" className="ib" onClick={back} aria-label="Back">
+        <Icon name="left" size={20} />
+      </button>
       <div className="pc">
-        <Avatar name={name} hue={payer?.hue ?? 0} size={64} />
-        <b>{iPay ? 'You' : name}</b>
-        <small>{iPay ? 'Housemates see these details' : `Paying ${bill.name.toLowerCase()} for the household`}</small>
+        <Avatar name={name} hue={payer?.hue ?? 0} size={72} />
+        <b>{iPay ? 'Your payment details' : `Pay to ${name}`}</b>
+        <small>{iPay ? 'Housemates see these details' : `Your share of ${bill.name} · due ${shortDate(bill.dueDate)}`}</small>
       </div>
       <div className="dl">
         {payer?.etransfer ? (
@@ -614,48 +618,38 @@ function PayTo({ bill, back }: { bill: Bill; back: () => void }) {
             <span>{iPay ? 'Add your e-transfer email or phone in Profile' : `${name} hasn’t added e-transfer details yet`}</span>
           </div>
         )}
-        {!iPay && <CopyRow label="Amount" value={centsToInput(shareOf(bill, me))} />}
+        {!iPay && <CopyRow label="Amount" value={formatMoney(shareOf(bill, me))} copy={centsToInput(shareOf(bill, me))} />}
       </div>
-      {!iPay && (
-        <small className="hint" style={{ margin: '0 2px 12px' }}>
-          Add “{bill.name}” in the e-transfer message so it’s easy to match.
-        </small>
-      )}
       {todo && (
-        <div className="rcr">
-          <label className={`rcu ${receipt ? 'on' : ''}`}>
+        <>
+          <label className={`atr ${receipt ? 'on' : ''}`}>
             <input
               type="file"
+              className="visually-hidden"
               accept="image/*,application/pdf"
-              hidden
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null
                 if (file && file.size > 20 * 1024 * 1024) return toast('That file is too big. Try a photo or a PDF under 5 MB.')
                 setReceipt(file)
               }}
             />
-            <Icon name="clip" size={24} />
-            <span>
-              <b>{receipt?.name ?? (iPay ? 'Attach provider invoice' : 'Attach payment receipt')}</b>
-              <small>{receipt ? 'Tap to replace' : 'Optional, a photo or PDF works'}</small>
-            </span>
+            <Icon name="clip" size={16} />
+            <span>{receipt?.name ?? (iPay ? 'Attach provider invoice' : 'Attach receipt')}</span>
+            <em>{receipt ? 'Replace' : 'Optional'}</em>
           </label>
           <button
             type="button"
-            className="rcb"
+            className="btn"
             onClick={() => {
               if (iPay) house.actions.payProvider(bill.id, receipt)
               else house.actions.markSent(bill.id, receipt)
               back()
             }}
           >
-            Confirm
+            Confirm payment
           </button>
-        </div>
+        </>
       )}
-      <button type="button" className="lk" onClick={back}>
-        Back to bill
-      </button>
     </>
   )
 }

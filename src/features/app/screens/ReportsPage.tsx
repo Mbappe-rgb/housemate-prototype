@@ -3,7 +3,9 @@ import { Avatar } from '../../../components/Avatar'
 import { CalendarGrid } from '../../../components/CalendarGrid'
 import { Icon } from '../../../components/Icon'
 import { Segmented } from '../../../components/Segmented'
+import { FullPage } from '../../../components/FullPage'
 import { Sheet } from '../../../components/Sheet'
+import { useGoBack } from '../../../app/useGoBack'
 import { useToast } from '../../../components/Toast'
 import type { Bill } from '../../../lib/bills'
 import { daysInMonth, monthName, shortDate, yearMonth, type ISODate } from '../../../lib/dates'
@@ -27,7 +29,8 @@ function periodLabel(p: Period): string {
 }
 
 /** Reports: Personal or Household, any period, chosen bills, then a report with CSV download. */
-export function ReportsSheet({ onClose }: { onClose: () => void }) {
+export function ReportsPage() {
+  const goBack = useGoBack('../household')
   const house = useHouse()
   const toast = useToast()
   const me = house.me.id
@@ -88,19 +91,23 @@ export function ReportsSheet({ onClose }: { onClose: () => void }) {
   if (step === 'report') {
     const list = filterRecords(records, null, query)
     return (
-      <Sheet label="Report" onClose={onClose}>
-        <div className="top hth">
-          <button type="button" className="ib" onClick={() => setStep('form')} aria-label="Back">
-            <Icon name="left" size={20} />
-          </button>
-          <div className="htt">
-            <b>{scope === 'personal' ? 'Personal report' : 'Household report'}</b>
-            <small>
-              {periodLabel(period)} · {billsLabel}
-            </small>
-          </div>
-          <span className="hsp" />
-        </div>
+      <FullPage
+        key="report"
+        title={scope === 'personal' ? 'Personal report' : 'Household report'}
+        subtitle={`${periodLabel(period)} · ${billsLabel}`}
+        centered
+        onBack={() => setStep('form')}
+        footer={
+          <>
+            <button type="button" className="btn" onClick={download} disabled={!records.length}>
+              Download CSV
+            </button>
+            <button type="button" className="btn sec" onClick={() => toast('Emailing reports is coming soon. Download the CSV for now.')}>
+              Send to email
+            </button>
+          </>
+        }
+      >
         <div className="hbig">{formatMoney(total)}</div>
         <small className="hsm">
           {scope === 'personal' ? 'Total you paid' : 'Total household bills'} · {records.length} {scope === 'personal' ? 'payment' : 'bill'}
@@ -190,30 +197,13 @@ export function ReportsSheet({ onClose }: { onClose: () => void }) {
             <small>Try another search</small>
           </div>
         )}
-        <button type="button" className="btn" style={{ marginTop: 16 }} onClick={download} disabled={!records.length}>
-          Download CSV
-        </button>
-        <small className="hint" style={{ textAlign: 'center' }}>
-          Emailing reports arrives with email reminders.
-        </small>
-      </Sheet>
+      </FullPage>
     )
   }
 
   return (
     <>
-      <Sheet label="Reports" onClose={onClose}>
-        <div className="top hth">
-          <button type="button" className="ib" onClick={onClose} aria-label="Back">
-            <Icon name="left" size={20} />
-          </button>
-          <div className="htt">
-            <b>Reports</b>
-            <small>Stay on top of how you pay.</small>
-          </div>
-          <span className="hsp" />
-        </div>
-        <div style={{ height: 12 }} />
+      <FullPage key="form" title="Reports" subtitle="Stay on top of how you pay." centered onBack={goBack}>
         <Segmented
           label="Report for"
           options={[
@@ -261,7 +251,7 @@ export function ReportsSheet({ onClose }: { onClose: () => void }) {
         <button type="button" className="btn" style={{ marginTop: 18 }} disabled={!records.length} onClick={() => (setQuery(''), setStep('report'))}>
           Generate report
         </button>
-      </Sheet>
+      </FullPage>
 
       {picker === 'month' && (
         <MonthPicker

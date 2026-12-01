@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { Sheet } from '../../components/Sheet'
+import { FONTS, setFont, useFont } from '../../app/font'
 import { THEMES, useTheme, type Theme } from '../../app/theme'
 import { DemoHouseProvider } from '../house/DemoHouseProvider'
 import type { DemoState } from '../house/demoData'
@@ -20,6 +21,7 @@ export function DemoApp() {
   const [theme, setTheme] = useState<Theme>('forest')
   const [state, setState] = useState<DemoState>('owe')
   const [open, setOpen] = useState(false)
+  const font = useFont()
   useTheme(theme)
 
   return (
@@ -43,6 +45,14 @@ export function DemoApp() {
           <div className="chips">
             {THEMES.map(([key, label]) => (
               <button key={key} type="button" className={`ch ${theme === key ? 'on' : ''}`} aria-pressed={theme === key} onClick={() => setTheme(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <h4>Font</h4>
+          <div className="chips">
+            {FONTS.map(([key, label]) => (
+              <button key={key} type="button" className={`ch ${font === key ? 'on' : ''}`} aria-pressed={font === key} onClick={() => setFont(key)}>
                 {label}
               </button>
             ))}

@@ -23,6 +23,8 @@ import { HomeScreen } from '../features/app/screens/HomeScreen'
 import { ScheduleScreen } from '../features/app/screens/ScheduleScreen'
 import { ProfileScreen } from '../features/app/screens/ProfileScreen'
 import { HouseholdScreen } from '../features/app/screens/HouseholdScreen'
+import { InvitePage } from '../features/app/screens/InvitePage'
+import { ReportsPage } from '../features/app/screens/ReportsPage'
 import { DemoApp } from '../features/demo/DemoApp'
 
 /** The main app screens, shared by the real app (/) and the demo (/demo). */
@@ -33,6 +35,8 @@ function appScreens() {
       <Route path="schedule" element={<ScheduleScreen />} />
       <Route path="household" element={<HouseholdScreen />} />
       <Route path="profile" element={<ProfileScreen />} />
+      <Route path="household/invite" element={<InvitePage />} />
+      <Route path="reports" element={<ReportsPage />} />
       {/* addresses from before the v5 redesign */}
       <Route path="bills" element={<Navigate to="../schedule?range=month&type=bills" replace />} />
       <Route path="calendar" element={<Navigate to="../schedule?range=month" replace />} />

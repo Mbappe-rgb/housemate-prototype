@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Icon, type IconName } from '../../components/Icon'
 import { Dialog } from '../../components/Sheet'
 import { pastDue } from '../../lib/bills'
@@ -12,7 +12,6 @@ import { ChoreSheet } from './sheets/ChoreSheet'
 import { EditProfileSheet } from './sheets/EditProfileSheet'
 import { MemberSheet } from './sheets/MemberSheet'
 import { NotificationsSheet } from './sheets/NotificationsSheet'
-import { ReportsSheet } from './sheets/ReportsSheet'
 import { LeaveDialog, RemoveMemberDialog } from './LeaveDialogs'
 
 const TABS: [string, IconName, IconName, string][] = [
@@ -30,7 +29,6 @@ type Open =
   | { kind: 'choreDetail'; id: string }
   | { kind: 'profile' }
   | { kind: 'member'; id: string }
-  | { kind: 'reports' }
   | { kind: 'notifications' }
   | { kind: 'leave' }
   | { kind: 'remove'; id: string }
@@ -75,6 +73,7 @@ function QuickAdd({ onPick, onClose }: { onPick: (what: 'bill' | 'chore') => voi
 /** Bottom nav, the + button, and every sheet and dialog in the app. Screens render in <Outlet />. */
 export function AppShell() {
   const house = useHouse()
+  const navigate = useNavigate()
   const [open, setOpen] = useState<Open>(null)
   const [menu, setMenu] = useState(false)
   const close = () => setOpen(null)
@@ -89,11 +88,12 @@ export function AppShell() {
       openNotifications: () => setOpen({ kind: 'notifications' }),
       openEditProfile: () => setOpen({ kind: 'profile' }),
       openMember: (id) => setOpen({ kind: 'member', id }),
-      openReports: () => setOpen({ kind: 'reports' }),
+      openReports: () => void navigate('reports'),
+      openInvite: () => void navigate('household/invite'),
       confirmLeave: () => setOpen({ kind: 'leave' }),
       confirmRemove: (id) => setOpen({ kind: 'remove', id }),
     }),
-    [],
+    [navigate],
   )
 
   const chore = open?.kind === 'chore' ? house.chores.find((c) => c.id === open.id) : undefined
@@ -130,7 +130,6 @@ export function AppShell() {
       {open?.kind === 'choreDetail' && <ChoreSheet choreId={open.id} onClose={close} />}
       {open?.kind === 'profile' && <EditProfileSheet onClose={close} />}
       {open?.kind === 'member' && <MemberSheet memberId={open.id} onClose={close} />}
-      {open?.kind === 'reports' && <ReportsSheet onClose={close} />}
       {open?.kind === 'notifications' && <NotificationsSheet onClose={close} />}
       {open?.kind === 'leave' && <LeaveDialog onClose={close} />}
       {open?.kind === 'remove' && <RemoveMemberDialog memberId={open.id} onClose={close} />}

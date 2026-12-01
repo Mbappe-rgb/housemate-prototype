@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { CalendarGrid } from '../../../components/CalendarGrid'
 import { Icon } from '../../../components/Icon'
-import { Sheet } from '../../../components/Sheet'
+import { FullPage } from '../../../components/FullPage'
+import { useGoBack } from '../../../app/useGoBack'
 import { isTodo, sortByDue } from '../../../lib/bills'
 import { addDays, daysInMonth, monthName, shortDate, weekday, yearMonth, type ISODate } from '../../../lib/dates'
 import { useHouse } from '../../house/house'
@@ -40,7 +41,7 @@ function bounds(range: Range, today: ISODate, day: ISODate, from: ISODate, to: I
   }
 }
 
-/** Schedule: bills and chores by day, week or month, with a calendar sheet for a date or a period. */
+/** Schedule: bills and chores by day, week or month, with a full-page calendar for a date or a period. */
 export function ScheduleScreen() {
   const house = useHouse()
   const ui = useAppUI()
@@ -51,7 +52,15 @@ export function ScheduleScreen() {
   const day = params.get('day') || house.today
   const from = params.get('from') || house.today
   const to = params.get('to') || house.today
-  const [calendar, setCalendar] = useState(false)
+  const navigate = useNavigate()
+  // The calendar is part of the address, so the phone's Back button closes it
+  const calendar = params.has('calendar')
+  const goBack = useGoBack('.')
+  const openCalendar = () => {
+    const next = new URLSearchParams(params)
+    next.set('calendar', '1')
+    void navigate({ search: `?${next}` })
+  }
 
   const set = (change: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
@@ -78,12 +87,25 @@ export function ScheduleScreen() {
   const showChores = kind !== 'bills' && chores.length > 0
   const { month } = yearMonth(range === 'day' ? day : house.today)
 
+  if (calendar) {
+    return (
+      <CalendarPage
+        marks={marks}
+        initialDay={range === 'day' ? day : null}
+        onBack={() => void goBack()}
+        onApplyDay={(d) => set({ range: 'day', day: d, type: 'all', from: null, to: null, calendar: null })}
+        onApplyPeriod={(a, b) => set({ range: 'period', from: a, to: b, type: 'all', day: null, calendar: null })}
+        onReports={ui.openReports}
+      />
+    )
+  }
+
   return (
     <div className="v2">
       <div className="hero2 short">
         <div className="hrow">
           <h1 className="mon">{monthName(month)}</h1>
-          <button type="button" className={`cbtn ${calendar ? 'on' : ''}`} onClick={() => setCalendar(true)} aria-label="Open calendar" aria-expanded={calendar}>
+          <button type="button" className="cbtn" onClick={openCalendar} aria-label="Open calendar">
             <Icon name="calendar" size={22} />
           </button>
         </div>
@@ -166,50 +188,22 @@ export function ScheduleScreen() {
           </>
         )}
         {!showBills && !showChores && <Empty title="Nothing due" text="Enjoy the quiet. Try another range." />}
-        <div className="two" style={{ marginTop: 8 }}>
-          <button type="button" className="btn sec" onClick={ui.openAddChore}>
-            Add a chore
-          </button>
-          <button type="button" className="btn sec" onClick={ui.openAddBill}>
-            Add a bill
-          </button>
-        </div>
       </div>
-
-      {calendar && (
-        <CalendarSheet
-          marks={marks}
-          initialDay={range === 'day' ? day : null}
-          onClose={() => setCalendar(false)}
-          onApplyDay={(d) => {
-            set({ range: 'day', day: d, type: 'all', from: null, to: null })
-            setCalendar(false)
-          }}
-          onApplyPeriod={(a, b) => {
-            set({ range: 'period', from: a, to: b, type: 'all', day: null })
-            setCalendar(false)
-          }}
-          onReports={() => {
-            setCalendar(false)
-            ui.openReports()
-          }}
-        />
-      )}
     </div>
   )
 }
 
-function CalendarSheet({
+function CalendarPage({
   marks,
   initialDay,
-  onClose,
+  onBack,
   onApplyDay,
   onApplyPeriod,
   onReports,
 }: {
   marks: (d: ISODate) => { bill: boolean; chore: boolean }
   initialDay: ISODate | null
-  onClose: () => void
+  onBack: () => void
   onApplyDay: (d: ISODate) => void
   onApplyPeriod: (a: ISODate, b: ISODate) => void
   onReports: () => void
@@ -240,20 +234,30 @@ function CalendarSheet({
   const offset = (shown.year - nowMonth.year) * 12 + (shown.month - nowMonth.month)
 
   return (
-    <Sheet label="Calendar" onClose={onClose}>
-      <div className="top">
-        <button type="button" className="ib" onClick={onClose} aria-label="Back">
-          <Icon name="left" size={20} />
-        </button>
-        <div>
-          <b className="lg">Calendar</b>
-          <small>Date or period</small>
-        </div>
+    <FullPage
+      title="Calendar"
+      subtitle="Date or period"
+      onBack={onBack}
+      action={
         <button type="button" className="hbt" onClick={onReports}>
           <Icon name="bill" size={16} />
           Reports
         </button>
-      </div>
+      }
+      footer={
+          <button
+            type="button"
+            className="btn"
+            disabled={!ready}
+            onClick={() => {
+              if (mode === 'date' && selected) onApplyDay(selected)
+              if (mode === 'period' && lo && hi) onApplyPeriod(lo, hi)
+            }}
+          >
+            {mode === 'date' ? 'View selected date' : 'View period'}
+          </button>
+      }
+    >
       <div className="chd">
         <div className="cmode" role="group" aria-label="Pick">
           <button type="button" className={mode === 'date' ? 'on' : ''} aria-pressed={mode === 'date'} onClick={() => setMode('date')}>
@@ -308,18 +312,6 @@ function CalendarSheet({
           Today
         </button>
       </div>
-      <button
-        type="button"
-        className="btn"
-        style={{ marginTop: 12 }}
-        disabled={!ready}
-        onClick={() => {
-          if (mode === 'date' && selected) onApplyDay(selected)
-          if (mode === 'period' && lo && hi) onApplyPeriod(lo, hi)
-        }}
-      >
-        {mode === 'date' ? 'View selected date' : 'View period'}
-      </button>
-    </Sheet>
+    </FullPage>
   )
 }

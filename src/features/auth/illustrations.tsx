@@ -1,6 +1,6 @@
-// Flat illustrations from the v5 prototype (style guide: peach, orange, mauve and pale shapes with a thin
-// offset outline, no gradients). Fixed shapes only, no user data.
-const PL = { a: '#F3D5BD', b: '#E5995B', c: '#BE9F9F', d: '#E8DEDE', ink: '#1b1b1b' }
+import { Icon } from '../../components/Icon'
+
+// Intro slide art (small mock cards, housemates, emoji) and the privacy shield. Fixed shapes, no user data.
 
 /** A gear outline: n teeth around (cx, cy), with a round hole. */
 function gearPath(cx: number, cy: number, R: number, n: number, hole = 0.38): string {
@@ -26,116 +26,129 @@ function gearPath(cx: number, cy: number, R: number, n: number, hole = 0.38): st
 const Gear = ({ cx, cy, R, n, fill, hole }: { cx: number; cy: number; R: number; n: number; fill: string; hole?: number }) => (
   <path fillRule="evenodd" fill={fill} d={gearPath(cx, cy, R, n, hole)} />
 )
-const Bar = ({ x, y, w, c = '#e3e1de' }: { x: number; y: number; w: number; c?: string }) => <rect x={x} y={y} width={w} height={7} rx={3.5} fill={c} />
-const Tick = ({ d, w = 2 }: { d: string; w?: number }) => <path d={d} fill="none" stroke="#fff" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
-
-function Panel({ children }: { children: React.ReactNode }) {
+/** 1: See what you owe at a glance */
+export function OweIllustration() {
   return (
-    <div className="ilp">
-      <svg viewBox="0 0 300 240" width="100%" aria-hidden="true">
-        {children}
-      </svg>
+    <div className="ia">
+      <div className="ia-tab back">
+        <span>💧 Water</span>
+        <span>Nov 18</span>
+      </div>
+      <div className="ia-tab">
+        <span>🌐 Internet</span>
+        <span>Nov 14</span>
+      </div>
+      <div className="ia-dark">
+        <div>
+          <span>🏠</span>
+          Weber street
+          <Icon name="add" size={20} />
+        </div>
+        <b>$992.00</b>
+        <small>You owe across 4 bills</small>
+      </div>
+      <div className="ia-row">
+        <span className="ia-c">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17 7 7 17M7 9v8h8" />
+          </svg>
+        </span>
+        <div>
+          <b>Bankole paid you</b>
+          <small>Today, 10:24 AM</small>
+        </div>
+        <em>+$96.40</em>
+      </div>
     </div>
   )
 }
 
-/** 1: See what you owe at a glance */
-export function OweIllustration() {
+/** One housemate in a pastel capsule. */
+function Person({ x, y, w, h, bg, skin, hair, top, cap }: { x: number; y: number; w: number; h: number; bg: string; skin: string; hair: string; top: string; cap?: string }) {
+  const cx = x + w / 2
+  const r = w * 0.27
+  const cy = y + h - w * 0.66
+  const id = `cap-${x}`
   return (
-    <Panel>
-      <Gear cx={238} cy={58} R={28} n={9} fill={PL.a} />
-      <Gear cx={60} cy={196} R={22} n={8} fill={PL.d} />
-      <circle cx={104} cy={112} r={62} fill={PL.a} />
-      <path d="M104 50a62 62 0 1 1-52 96" fill="none" stroke={PL.b} strokeWidth={16} strokeLinecap="round" />
-      <circle cx={104} cy={112} r={38} fill="#fff" />
-      <text x={104} y={124} textAnchor="middle" fontSize={34} fontWeight={700} fill={PL.ink} fontFamily="Inter,system-ui">
-        $
-      </text>
-      <path d="M60 188c18 12 46 14 70 4" fill="none" stroke={PL.ink} strokeWidth={2} strokeLinecap="round" />
-      <g transform="translate(166 96)">
-        <rect x={6} y={6} width={116} height={52} rx={14} fill="none" stroke={PL.ink} strokeWidth={2} />
-        <rect width={116} height={52} rx={14} fill="#fff" />
-        <rect x={10} y={12} width={28} height={28} rx={9} fill={PL.b} />
-        <Bar x={46} y={15} w={52} />
-        <Bar x={46} y={29} w={36} />
+    <>
+      <clipPath id={id}>
+        <rect x={x} y={y} width={w} height={h} rx={w / 2} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <rect x={x} y={y} width={w} height={h} fill={bg} />
+        <rect x={cx - r * 1.12} y={cy - r * 1.1} width={r * 2.24} height={r * 2} rx={r} fill={hair} />
+        <rect x={cx - r * 0.35} y={cy + r * 0.6} width={r * 0.7} height={r} fill={skin} />
+        <ellipse cx={cx} cy={y + h + w * 0.06} rx={w * 0.42} ry={w * 0.34} fill={top} />
+        <circle cx={cx} cy={cy} r={r * 0.94} fill={skin} />
+        <path d={`M${cx - r} ${cy - r * 0.2}a${r} ${r} 0 0 1 ${r * 2} 0q${-r} ${-r * 0.55} ${-r * 2} 0z`} fill={cap ?? hair} />
+        {cap && <rect x={cx - r * 1.2} y={cy - r * 0.42} width={r * 2.4} height={r * 0.26} rx={r * 0.13} fill={cap} />}
+        <g fill="none" stroke="#231c1a" strokeWidth={r * 0.09}>
+          <circle cx={cx - r * 0.38} cy={cy + r * 0.12} r={r * 0.27} />
+          <circle cx={cx + r * 0.38} cy={cy + r * 0.12} r={r * 0.27} />
+          <path d={`M${cx - r * 0.11} ${cy + r * 0.1}h${r * 0.22}`} />
+        </g>
+        <circle cx={cx - r * 0.38} cy={cy + r * 0.14} r={r * 0.08} fill="#231c1a" />
+        <circle cx={cx + r * 0.38} cy={cy + r * 0.14} r={r * 0.08} fill="#231c1a" />
+        <path d={`M${cx - r * 0.3} ${cy + r * 0.52}q${r * 0.3} ${r * 0.34} ${r * 0.6} 0z`} fill="#fff" />
       </g>
-      <g transform="translate(150 150)">
-        <rect width={116} height={52} rx={14} fill="#fff" />
-        <rect x={10} y={12} width={28} height={28} rx={9} fill={PL.c} />
-        <Bar x={46} y={15} w={44} />
-        <Bar x={46} y={29} w={60} />
-        <circle cx={100} cy={26} r={9} fill="var(--acc)" />
-        <Tick d="m96 26 3 3 5-6" />
-      </g>
-    </Panel>
+    </>
   )
 }
 
-/** 2: Split fairly, pay with proof */
 export function SplitIllustration() {
-  const zig = 'v128l-12-9-12 9-12-9-12 9-12-9-12 9-12-9-12 9z'
   return (
-    <Panel>
-      <Gear cx={250} cy={190} R={22} n={8} fill={PL.c} />
-      <Gear cx={46} cy={52} R={18} n={8} fill={PL.a} />
-      <g transform="translate(54 62)">
-        <path d={`M6 6h96${zig}`} fill="none" stroke={PL.ink} strokeWidth={2} />
-        <path d={`M0 0h96${zig}`} fill="#fff" />
-        <Bar x={14} y={16} w={40} />
-        <Bar x={14} y={32} w={68} c={PL.d} />
-        <Bar x={14} y={48} w={56} c={PL.d} />
-        <Bar x={14} y={72} w={68} c={PL.d} />
-        <Bar x={14} y={88} w={30} c={PL.d} />
-        <circle cx={72} cy={108} r={11} fill="var(--acc)" />
-        <Tick d="m67 108 4 4 7-8" w={2.4} />
-      </g>
-      <g transform="translate(222 108)">
-        <circle r={54} fill={PL.a} />
-        <path d="M0 0V-54A54 54 0 0 1 54 0Z" fill={PL.b} />
-        <path d="M0 0H54A54 54 0 0 1 0 54Z" fill={PL.c} />
-        <path d="M0 0V54A54 54 0 0 1 -54 0Z" fill={PL.d} />
-        <circle r={17} fill="#fff" />
-      </g>
-      <circle cx={222} cy={108} r={54} fill="none" stroke={PL.ink} strokeWidth={2} strokeDasharray="2 8" opacity={0.35} />
-    </Panel>
+    <div className="ia">
+      <svg className="ia-ppl" viewBox="0 0 240 190">
+        <Person x={0} y={26} w={72} h={140} bg="#c9dff5" skin="#f0c8a6" hair="#4a3228" top="#4b6bf0" />
+        <Person x={168} y={26} w={72} h={140} bg="#cbe6bd" skin="#f3cdb2" hair="#d98a4e" top="#e8a04a" cap="#d9629d" />
+        <Person x={65} y={0} w={110} h={190} bg="#f2d995" skin="#7d5238" hair="#ece9ea" top="#171717" />
+      </svg>
+      <div className="ia-row">
+        <div>
+          <small>Pay Ola for Internet</small>
+          <b className="lg">$120.00</b>
+        </div>
+        <span className="ia-c">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </div>
+    </div>
   )
 }
 
-/** 3: Chores without the nagging */
+const THINGS = [
+  ['🧹', '4%', 30, 60],
+  ['🏠', '34%', 0, 88],
+  ['🪴', '66%', 46, 66],
+  ['🧺', '20%', 108, 66],
+  ['🍽️', '58%', 122, 56],
+] as const
+
 export function ChoresIllustration() {
   return (
-    <Panel>
-      <Gear cx={40} cy={48} R={20} n={8} fill={PL.d} />
-      <Gear cx={262} cy={60} R={26} n={9} fill={PL.a} />
-      <g transform="translate(34 56)">
-        <rect x={6} y={6} width={232} height={52} rx={16} fill="none" stroke={PL.ink} strokeWidth={2} />
-        <rect width={232} height={52} rx={16} fill="#fff" />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <circle key={i} cx={22 + i * 31} cy={26} r={i === 3 ? 13 : 9} fill={i === 3 ? PL.b : PL.d} />
+    <div className="ia">
+      <div className="ia-em">
+        {THINGS.map(([emoji, left, top, fontSize]) => (
+          <span key={emoji} style={{ left, top, fontSize }}>
+            {emoji}
+          </span>
         ))}
-      </g>
-      <g transform="translate(34 126)">
-        {(
-          [
-            [0, true],
-            [1, true],
-            [2, false],
-          ] as [number, boolean][]
-        ).map(([i, done]) => (
-          <g key={i} transform={`translate(0 ${i * 34})`}>
-            <rect width={196} height={28} rx={14} fill="#fff" />
-            <circle cx={16} cy={14} r={8} fill={done ? 'var(--acc)' : 'none'} stroke={done ? 'none' : PL.c} strokeWidth={2} />
-            {done && <Tick d="m12 14 3 3 5-6" />}
-            <Bar x={34} y={10} w={done ? 96 : 120} c={done ? PL.a : PL.d} />
-          </g>
-        ))}
-      </g>
-      <g transform="translate(246 190)">
-        <path d="M0 0c-4-26 8-44 22-58" fill="none" stroke={PL.ink} strokeWidth={2} strokeLinecap="round" />
-        <path d="M-6 6h30l-6-18h-18z" fill={PL.c} />
-        <path d="M22-58c-16 2-26 12-22 26 14-2 24-10 22-26z" fill="var(--acc)" />
-      </g>
-    </Panel>
+      </div>
+      <div className="ia-row">
+        <div>
+          <small>Weekly chores</small>
+          <b className="lg">4</b> <span>of 6 done</span>
+          <span className="ia-bar">
+            <i />
+          </span>
+        </div>
+        <span className="ia-c">
+          <Icon name="add" size={20} />
+        </span>
+      </div>
+    </div>
   )
 }
 
