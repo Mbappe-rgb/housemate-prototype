@@ -225,21 +225,27 @@
 
 /* ======================= Schedule ======================= */
 .wk2 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 18px 0 0; }
-.wd {
-  border: 0; background: none; color: var(--hink); display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 8px 0 10px; border-radius: 18px; cursor: pointer; min-width: 0;
+/* Day pills (week strip and calendar): icons stacked above the date, so a bill and a chore both fit.
+   Their own class names, so the dropdown's .sel style can't reach them. */
+.wd, .cd {
+  border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer; min-width: 0; color: inherit;
 }
-.wd i { font-style: normal; font-weight: 600; font-size: 14px; }
-.wd b { font-size: 16px; font-weight: 600; opacity: 0.75; }
-.wd.sel { background: var(--hg); }
-.wd.sel b { opacity: 1; }
-.wc {
-  width: clamp(30px, 9.6vw, 40px); height: clamp(30px, 9.6vw, 40px); border-radius: 50%; border: 1.5px dashed var(--hgl);
-  display: flex; align-items: center; justify-content: center;
+.wd { color: var(--hink); }
+.wd i { font-style: normal; font-weight: 600; font-size: 13px; opacity: 0.8; }
+.dpill {
+  /* Same size whatever is inside: room for two icons, then the date */
+  width: min(var(--pw, 40px), calc(100% - 8px)); height: var(--ph, 76px); flex: none; border-radius: 99px; padding: 10px 0 11px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  border: 1.5px dashed var(--hgl); transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.wc.on { border: 0; background: var(--hg); }
-.wc .i { width: 14px; height: 14px; }
-.wc.on .i + .i { margin-left: -2px; }
+.dic { height: 31px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.dic .i { width: 14px; height: 14px; }
+.dpill b { font-size: 15px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.wd .dpill.on { border: 1.5px solid transparent; background: var(--hg); }
+.wd .dpill b { opacity: 0.8; }
+.wd.pick .dpill { background: #fff; border-color: #fff; color: #10241a; }
+.wd.pick .dpill b { opacity: 1; }
 
 .rtabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: 2px 0 16px; border-bottom: 1px solid var(--line); }
 .rtabs::-webkit-scrollbar { display: none; }
@@ -273,24 +279,17 @@
 .cnav button:disabled { opacity: 0.3; cursor: default; }
 .cwk, .cgr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .cwk span { font-size: 12px; font-weight: 600; color: var(--mute); padding: 6px 0; }
-.cgr { row-gap: 2px; }
-.cd {
-  border: 0; background: none; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 5px 0 6px; border-radius: 16px; cursor: pointer; min-width: 0;
-}
-.cd b { font-size: 14px; font-weight: 600; }
-.cd .wc { width: 30px; height: 30px; border: 1.5px dashed var(--line); color: var(--faint); }
-.cd .wc.on { background: var(--soft); border: 1.5px solid transparent; color: var(--ink); }
-.cd .wc .i { width: 13px; height: 13px; }
-.cd.td b { color: var(--acc); }
-.cd.td { box-shadow: inset 0 0 0 1.5px var(--line); }
-.cd.sel { background: var(--chip); }
-.cd.cra, .cd.crb, .cd.crm { background: var(--chip); border-radius: 0; }
-.cd.cra { border-radius: 16px 0 0 16px; }
-.cd.crb { border-radius: 0 16px 16px 0; }
-.cd.cra.crb { border-radius: 16px; }
-.cd.cra b, .cd.crb b { color: var(--acc); }
-.cd.crm .wc.on, .cd.cra .wc.on, .cd.crb .wc.on { background: var(--card); }
+.cgr { row-gap: 12px; }
+.cwk { margin-bottom: 4px; }
+.cd { color: var(--ink); }
+.cd .dpill { --pw: 38px; --ph: 72px; border-color: var(--line); color: var(--ink); }
+.cd .dpill.on { background: var(--card); border: 1.5px solid transparent; box-shadow: var(--raise); }
+.cd .dic { color: var(--mute); }
+.cd.td .dpill { border: 1.5px solid var(--acc); }
+.cd.td .dpill b { color: var(--acc); }
+.cd.pick .dpill, .cd.cra .dpill, .cd.crb .dpill { background: var(--btn); border-color: var(--btn); color: var(--on); box-shadow: none; }
+.cd.pick .dpill b, .cd.cra .dpill b, .cd.crb .dpill b, .cd.pick .dic, .cd.cra .dic, .cd.crb .dic { color: var(--on); }
+.cd.crm .dpill { background: var(--chip); border-color: var(--chip); }
 .cft { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--mute); }
 .cft span { display: inline-flex; align-items: center; gap: 6px; }
 .cft .lk2b { margin-left: auto; font-size: 14px; }

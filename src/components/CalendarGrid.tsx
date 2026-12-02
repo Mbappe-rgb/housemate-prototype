@@ -4,7 +4,7 @@ import { WEEKDAYS, dayOfMonth, monthGrid, monthName, shortDate, weekday, type IS
 export type Marks = (day: ISODate) => { bill: boolean; chore: boolean }
 
 /**
- * Month grid with bill/chore icons per day (v5 calendar sheet).
+ * Month grid. Each day is a tall pill: bill and chore icons stacked above the date, so both fit.
  * Date mode highlights one day; period mode highlights start to end (cra/crb/crm, as the guide asks).
  */
 export function CalendarGrid({
@@ -60,14 +60,16 @@ export function CalendarGrid({
           const m = marks(d)
           let cls = ''
           if (range && lo && hi && d >= lo && d <= hi) cls = d === lo && d === hi ? 'cra crb' : d === lo ? 'cra' : d === hi ? 'crb' : 'crm'
-          else if (!range && selected === d) cls = 'sel'
+          else if (!range && selected === d) cls = 'pick'
           return (
             <button key={d} type="button" className={`cd ${d === today ? 'td' : ''} ${cls}`} aria-pressed={!!cls} aria-label={`${weekday(d)} ${shortDate(d)}${m.bill ? ', bills due' : ''}${m.chore ? ', chores due' : ''}`} onClick={() => onPick(d)}>
-              <span className={`wc ${m.bill || m.chore ? 'on' : ''}`}>
-                {m.bill && <Icon name="bill" size={13} />}
-                {m.chore && <Icon name="chore" size={13} />}
+              <span className={`dpill ${m.bill || m.chore ? 'on' : ''}`}>
+                <span className="dic">
+                  {m.bill && <Icon name="bill" size={14} />}
+                  {m.chore && <Icon name="chore" size={14} />}
+                </span>
+                <b>{dayOfMonth(d)}</b>
               </span>
-              <b>{dayOfMonth(d)}</b>
             </button>
           )
         })}

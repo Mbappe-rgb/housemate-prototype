@@ -114,13 +114,15 @@ export function ScheduleScreen() {
             const m = marks(d)
             const sel = range === 'day' ? d === day : range === 'today' && d === house.today
             return (
-              <button key={d} type="button" className={`wd ${sel ? 'sel' : ''}`} aria-pressed={sel} aria-label={`${weekday(d)} ${shortDate(d)}`} onClick={() => set({ range: 'day', day: d })}>
+              <button key={d} type="button" className={`wd ${sel ? 'pick' : ''}`} aria-pressed={sel} aria-label={`${weekday(d)} ${shortDate(d)}`} onClick={() => set({ range: 'day', day: d })}>
                 <i>{weekday(d)[0]}</i>
-                <span className={`wc ${m.bill || m.chore ? 'on' : ''}`}>
-                  {m.bill && <Icon name="bill" size={16} />}
-                  {m.chore && <Icon name="chore" size={16} />}
+                <span className={`dpill ${m.bill || m.chore ? 'on' : ''}`}>
+                  <span className="dic">
+                    {m.bill && <Icon name="bill" size={14} />}
+                    {m.chore && <Icon name="chore" size={14} />}
+                  </span>
+                  <b>{Number(d.slice(8))}</b>
                 </span>
-                <b>{Number(d.slice(8))}</b>
               </button>
             )
           })}
