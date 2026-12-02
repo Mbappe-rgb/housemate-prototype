@@ -617,26 +617,31 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 .pact { background: var(--soft); border-radius: 20px; padding: 8px 12px; }
 .pnr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
 .nl { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 0 1 auto; }
-.nic { width: 24px; height: 32px; display: grid; place-items: center; color: var(--amber-ink); flex: none; }
+/* Black text, button and arrows for every action; grey (t-n) while waiting */
+.nic { width: 24px; height: 32px; display: grid; place-items: center; color: var(--ink); flex: none; }
 .nic .i { width: 16px; height: 16px; }
-.ntx { font-size: 14px; font-weight: 600; color: var(--amber-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.chs { display: flex; flex: none; margin-left: 4px; color: var(--amber-ink); }
+.ntx { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.chs { display: flex; flex: none; margin-left: 4px; color: var(--ink); }
 .chs .i { width: 24px; height: 24px; margin-right: -14px; }
-.chs .i:nth-child(1) { opacity: 0.3; }
-.chs .i:nth-child(2) { opacity: 0.6; }
+.chs .i:nth-child(1) { opacity: 0.35; --o: 0.35; }
+.chs .i:nth-child(2) { opacity: 0.65; --o: 0.65; }
 .chs .i:last-child { margin-right: 0; }
 .t-n .nic, .t-n .ntx, .t-n .chs { color: var(--mute); }
-.t-k .nic, .t-k .ntx, .t-k .chs { color: var(--ink); }
-.t-k .nbt { background: var(--btn); color: var(--on); }
-.t-k .chs .i { animation: drift 1.5s ease-in-out infinite; animation-delay: calc(var(--n, 0) * 0.16s); }
-.t-k .chs .i:nth-child(2) { --n: 1; }
-.t-k .chs .i:nth-child(3) { --n: 2; }
-@keyframes drift { 0%, 100% { opacity: 0.25; transform: translateX(-3px); } 50% { opacity: 1; transform: translateX(3px); } }
+.chs .i { animation: drift 3.4s ease-out infinite; animation-delay: calc(var(--n, 0) * 0.12s); }
+.chs .i:nth-child(2) { --n: 1; }
+.chs .i:nth-child(3) { --n: 2; }
+/* The arrows sweep in one after another, fade out, stay hidden about 2 seconds, then repeat */
+@keyframes drift {
+  0% { opacity: 0; transform: translateX(-6px); }
+  12%, 30% { opacity: var(--o, 1); transform: none; }
+  40%, 100% { opacity: 0; transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .chs .i { animation: none; } }
 .t-g .nic { color: var(--ok); }
 .t-g .ntx { color: var(--ok-ink); }
 .nbt {
   flex: none; height: 32px; min-width: 76px; padding: 0 14px; margin-left: auto; border: 0; border-radius: 30px;
-  background: var(--amber-ink); color: var(--amber-on); font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--btn); color: var(--on); font-size: 14px; font-weight: 600; cursor: pointer;
 }
 .nbt.gh { background: var(--ghost); color: var(--ink); }
 .nbt:disabled { opacity: 0.5; cursor: default; }

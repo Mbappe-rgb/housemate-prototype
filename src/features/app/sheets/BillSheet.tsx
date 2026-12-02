@@ -436,7 +436,6 @@ function Pinned({ bill, action, onPay, onReview }: { bill: Bill; action: NonNull
   switch (action.kind) {
     case 'pay':
     case 'payProvider':
-      if (action.kind === 'pay') tone = 't-k' // a housemate paying: black, with drifting chevrons
       button = (
         <button type="button" className="nbt" onClick={onPay}>
           Pay
