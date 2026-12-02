@@ -200,10 +200,10 @@ function PaymentProgress({ bill, open, setOpen }: { bill: Bill; open: boolean; s
 
   return (
     <div className={`pcard ${open ? 'open' : ''}`}>
-      <button type="button" className="pch" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="pch" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Collapse payment progress' : 'Expand payment progress'}>
         <b>Payment progress</b>
-        <span className={`chv ${open ? 'rot' : ''}`}>
-          <Icon name="down" size={18} />
+        <span className="chv" aria-hidden="true">
+          <Icon name={open ? 'collapse' : 'expand'} size={18} />
         </span>
       </button>
       {open ? (

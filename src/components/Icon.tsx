@@ -60,6 +60,9 @@ const STROKED = {
       <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
     </>
   ),
+  // Expand: arrows out to the corners. Collapse: arrows in from the corners.
+  expand: <path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6" />,
+  collapse: <path d="M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6" />,
   minus: <path d="M6 12h12" />,
   plus: <path d="M12 6v12M6 12h12" />,
   logout: (

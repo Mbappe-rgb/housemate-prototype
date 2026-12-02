@@ -75,8 +75,8 @@ export function HouseholdScreen() {
               ))}
             </span>
             <span className="mtx">{memberLine(house.members.filter((m) => m.id !== me).map((m) => m.name))}</span>
-            <span className={`chv ${open ? 'r90' : ''}`}>
-              <Icon name="right" size={16} />
+            <span className={`chv ${open ? 'rot' : ''}`} aria-hidden="true">
+              <Icon name="down" size={18} />
             </span>
           </button>
           {open &&

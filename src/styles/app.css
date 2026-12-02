@@ -322,7 +322,6 @@ button.wrow { cursor: pointer; }
 .mtog .av:first-child { margin-left: 0; }
 .mtx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mute); font-size: 13px; }
 .mtog .chv { color: var(--faint); }
-.chv.r90 { transform: rotate(90deg); }
 .wcard .mr2 { padding: 10px 18px; border-radius: 0; border-top: 1px solid var(--line); }
 .card2 { background: var(--card); box-shadow: var(--raise); border-radius: 20px; padding: 12px; margin: 0 0 12px; }
 .lst { padding: 4px 8px; }
@@ -484,7 +483,8 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 /* ======================= Sheets and dialogs ======================= */
 .psheet {
   position: fixed; inset: 0; z-index: 9; background: rgba(12, 14, 20, 0.45); display: flex; align-items: flex-end; justify-content: center;
-  animation: fd 0.25s;
+  /* a light blur so what's behind the sheet steps back */
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fd 0.25s;
 }
 .psheet.mid { align-items: center; padding: 22px; z-index: 11; }
 .psheet.top { z-index: 10; }
