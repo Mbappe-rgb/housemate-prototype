@@ -30,7 +30,7 @@ export function ChoreSheet({ choreId, onClose }: { choreId: string; onClose: () 
       </div>
       <div className="dl" style={{ marginTop: 14 }}>
         <div>
-          <span>For</span>
+          <span>Assigned to</span>
           <b>{nameFor(house, chore.assigneeId)}</b>
         </div>
         <div>

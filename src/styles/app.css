@@ -672,6 +672,9 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 /* Pay details */
 .pc { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 14px; }
 .pc b { font-size: 18px; }
+.pc { text-align: center; }
+.pcm { width: 72px; height: 72px; border-radius: 50%; background: var(--card); box-shadow: var(--raise); display: grid; place-items: center; font-size: 34px; margin-bottom: 6px; }
+.pcs { max-width: 290px; line-height: 1.4; color: var(--ink) !important; text-wrap: balance; }
 .dl { border-radius: 20px; background: var(--card); box-shadow: var(--raise); padding: 2px 14px; margin-bottom: 10px; }
 .dl > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
 .dl > div:last-child { border: 0; }
@@ -765,6 +768,11 @@ button.tg { cursor: pointer; padding: 8px 12px; }
   position: fixed; inset: 0; z-index: 8; max-width: 480px; margin: 0 auto; background: var(--bg); color: var(--ink);
   display: flex; flex-direction: column; box-shadow: 0 0 0 100vmax var(--page);
 }
+.fp.slide { box-shadow: none; animation: fpin 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.fp.slide.out { animation: fpout 0.26s ease-in both; }
+@keyframes fpin { from { transform: translateX(100%); } }
+@keyframes fpout { to { transform: translateX(100%); } }
+.fp .lbl { margin: 18px 4px 10px; }
 .fph { flex: none; display: flex; align-items: center; gap: 14px; padding: calc(44px + env(safe-area-inset-top)) 16px 14px; }
 .fpt { flex: 1; min-width: 0; }
 .fph h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
@@ -781,7 +789,20 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 .fp .icode { padding: 14px 16px; }
 .orl { display: flex; align-items: center; gap: 14px; color: var(--mute); font-size: 14px; margin: 20px 0; }
 .orl::before, .orl::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.ivf .fld { background: var(--card); }
+.ivf { position: relative; }
+.ivf .fld { background: var(--card); padding-right: 60px; transition: padding-right 0.3s; }
+.ivf.on .fld { padding-right: 100px; }
+/* Same height as the field, inside it: a quiet handshake, then it grows into a black Invite button */
+.ivb {
+  position: absolute; top: 7px; bottom: 7px; right: 7px; width: 40px; border: 0; border-radius: 99px; padding: 0;
+  background: transparent; color: var(--faint); display: grid; place-items: center; overflow: hidden; cursor: default;
+  transition: width 0.32s cubic-bezier(0.3, 1.3, 0.5, 1), background 0.25s, color 0.25s;
+}
+.ivb > * { grid-area: 1 / 1; transition: opacity 0.2s, transform 0.3s; }
+.ivb span { font-size: 14px; font-weight: 600; opacity: 0; transform: translateX(-12px); white-space: nowrap; }
+.ivf.on .ivb { width: 84px; background: var(--btn); color: var(--on); cursor: pointer; }
+.ivf.on .ivb .i { opacity: 0; transform: translateX(14px) scale(0.6); }
+.ivf.on .ivb span { opacity: 1; transform: none; transition-delay: 0.08s; }
 .fp .ec { background: var(--card); }
 
 /* ======================= Intro, privacy, auth pages ======================= */
@@ -891,3 +912,30 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 }
 .seg2.mt { margin-top: 14px; }
 .seg2.no-top { margin-top: 0; }
+
+/* Grouped form card (Add a bill / chore): one white card, sections separated by hairlines (guide: white cards, inset grey inside) */
+.fgrp { background: var(--card); border-radius: 20px; box-shadow: var(--raise); padding: 6px 14px; }
+.fgrp .seg2.fseg { margin: 8px 0 10px; background: var(--soft); }
+.fsec { border-top: 1px solid var(--line); padding: 4px 0; }
+.fhd { display: block; color: var(--mute); font-size: 13px; font-weight: 600; padding: 10px 2px 4px; }
+.frows > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; font-size: 15px; }
+.frows > div + div { border-top: 1px solid var(--line); }
+.frows span { color: var(--mute); }
+.frows b { font-weight: 600; }
+.frows > .ar { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; }
+.frows .amt-in { background: var(--soft); border-color: transparent; }
+.fnote { margin: 2px 2px 8px; }
+.fgrp .opt { background: none; border: 0; border-radius: 0; margin: 0; padding: 10px 2px; }
+.fgrp .opt + .opt { border-top: 1px solid var(--line); }
+.fgrp .opt[aria-checked='true'] { border-color: var(--line); }
+.fgrp .opt[aria-checked='true'] > span:not(.av) { font-weight: 700; }
+.erow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 8px 0; color: var(--ink); text-align: left; cursor: pointer; }
+.erow .eb { width: 44px; flex: none; display: grid; place-items: center; cursor: inherit; }
+.erow .mn small { font-size: 13px; }
+.erow .chv { color: var(--mute); }
+.fgrp .ems { border-top: 1px solid var(--line); padding: 12px 0 8px; }
+.fgrp .eb:not(.on) { background: var(--soft); }
+.fpick { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 4px; }
+.fpick > span { color: var(--mute); font-size: 15px; }
+.fpick .sel { width: auto; max-width: 60%; padding: 10px 38px 10px 14px; font-size: 15px; font-weight: 600; background-position: right 12px center; }
+.fgrp.fsep { margin-top: 14px; }

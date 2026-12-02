@@ -11,6 +11,7 @@ import {
   todayIn,
   weekStrip,
   weekday,
+  countdown,
 } from './dates'
 
 describe('day math', () => {
@@ -84,5 +85,11 @@ describe('todayIn', () => {
     const lateEvening = new Date('2026-10-08T03:30:00Z') // 11:30 pm Oct 7 in Toronto
     expect(todayIn('America/Toronto', lateEvening)).toBe('2026-10-07')
     expect(todayIn('Europe/London', lateEvening)).toBe('2026-10-08')
+  })
+  it('counts down to a due date', () => {
+    expect(countdown('2026-11-12', '2026-11-01')).toBe('(11 days left)')
+    expect(countdown('2026-11-02', '2026-11-01')).toBe('(1 day left)')
+    expect(countdown('2026-11-01', '2026-11-01')).toBe('(due today)')
+    expect(countdown('2026-10-29', '2026-11-01')).toBe('(3 days overdue)')
   })
 })

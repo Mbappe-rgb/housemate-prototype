@@ -87,12 +87,13 @@ export function InvitePage() {
           <small>Invite code</small>
           <div className="mono">{code}</div>
         </div>
-        <button type="button" className="tg lnk" onClick={() => copyText(code, toast)}>
-          Copy
+        <button type="button" className="cpi" onClick={() => copyText(code, toast)} aria-label="Copy invite code">
+          <Icon name="copy" size={18} />
         </button>
       </div>
       <div className="orl">or invite by email</div>
-      <div className="two ivf">
+      {/* The Invite button lives inside the field: a handshake until something is typed, then a black button */}
+      <div className={`ivf ${typed ? 'on' : ''}`}>
         <input
           className="fld"
           type="email"
@@ -102,10 +103,11 @@ export function InvitePage() {
           aria-label="Email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && add()}
+          onKeyDown={(e) => e.key === 'Enter' && typed && add()}
         />
-        <button type="button" className="btn addb" onClick={add}>
-          Add
+        <button type="button" className="ivb" onClick={add} disabled={!typed} aria-label="Invite this email">
+          <Icon name="handshake" size={20} />
+          <span>Invite</span>
         </button>
       </div>
       {emails.length > 0 && (

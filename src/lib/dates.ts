@@ -91,6 +91,14 @@ export function dueText(due: ISODate, today: ISODate): string {
   return `due ${shortDate(due)}, in ${diff} days`
 }
 
+/** "(14 days left)", "(1 day left)", "(due today)", "(3 days overdue)" */
+export function countdown(due: ISODate, today: ISODate): string {
+  const diff = daysBetween(today, due)
+  if (diff === 0) return '(due today)'
+  if (diff > 0) return `(${diff} ${diff === 1 ? 'day' : 'days'} left)`
+  return `(${-diff} ${diff === -1 ? 'day' : 'days'} overdue)`
+}
+
 /** Headline status: "Due today", "Due Oct 8 (tomorrow)", "Due Oct 15 (8 days)", "Past due since Oct 3". */
 export function dueHeadline(due: ISODate, today: ISODate): string {
   const diff = daysBetween(today, due)

@@ -11,7 +11,7 @@ import { AddChoreSheet } from './sheets/AddChoreSheet'
 import { ChoreSheet } from './sheets/ChoreSheet'
 import { EditProfileSheet } from './sheets/EditProfileSheet'
 import { MemberSheet } from './sheets/MemberSheet'
-import { NotificationsSheet } from './sheets/NotificationsSheet'
+import { NotificationsPage } from './screens/NotificationsPage'
 import { LeaveDialog, RemoveMemberDialog } from './LeaveDialogs'
 
 const TABS: [string, IconName, IconName, string][] = [
@@ -130,7 +130,7 @@ export function AppShell() {
       {open?.kind === 'choreDetail' && <ChoreSheet choreId={open.id} onClose={close} />}
       {open?.kind === 'profile' && <EditProfileSheet onClose={close} />}
       {open?.kind === 'member' && <MemberSheet memberId={open.id} onClose={close} />}
-      {open?.kind === 'notifications' && <NotificationsSheet onClose={close} />}
+      {open?.kind === 'notifications' && <NotificationsPage onClose={close} />}
       {open?.kind === 'leave' && <LeaveDialog onClose={close} />}
       {open?.kind === 'remove' && <RemoveMemberDialog memberId={open.id} onClose={close} />}
       {chore && (

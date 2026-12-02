@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Avatar } from '../../../components/Avatar'
 import { Icon } from '../../../components/Icon'
-import { Sheet } from '../../../components/Sheet'
+import { FullPage } from '../../../components/FullPage'
 import { relativeTime } from '../../../lib/dates'
 import { memberById, useHouse, type JoinRequest } from '../../house/house'
 import { useAppUI } from '../ui'
@@ -36,7 +36,7 @@ function RequestRow({ request }: { request: JoinRequest }) {
 }
 
 /** The bell: join requests (admin) and reminders housemates sent me. */
-export function NotificationsSheet({ onClose }: { onClose: () => void }) {
+export function NotificationsPage({ onClose }: { onClose: () => void }) {
   const house = useHouse()
   const ui = useAppUI()
   const { reminders, joinRequests } = house
@@ -49,13 +49,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
   }, [hasUnread, markRead])
 
   return (
-    <Sheet label="Notifications" onClose={onClose}>
-      <div className="top">
-        <div>
-          <b className="lg">Notifications</b>
-          <small>{house.household.name}</small>
-        </div>
-      </div>
+    <FullPage title="Notifications" subtitle={house.household.name} onBack={onClose} slide>
       {!joinRequests.length && !reminders.length && (
         <div className="empty2">
           <Icon name="bell" size={30} />
@@ -65,7 +59,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
       )}
       {joinRequests.length > 0 && (
         <>
-          <h4>Requests to join</h4>
+          <div className="lbl">Requests to join</div>
           <small className="hint" style={{ margin: '0 2px 10px' }}>
             Only approve people you live with.
           </small>
@@ -76,7 +70,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
       )}
       {reminders.length > 0 && (
         <>
-          <h4>Reminders</h4>
+          <div className="lbl">Reminders</div>
           <div className="card2 lst">
             {reminders.map((r) => {
               const from = memberById(house, r.fromId ?? '')
@@ -104,6 +98,6 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
           </div>
         </>
       )}
-    </Sheet>
+    </FullPage>
   )
 }

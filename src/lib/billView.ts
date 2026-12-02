@@ -9,7 +9,7 @@ export type Tone = 'ok' | 'wait' | 'late' | ''
 /** The single action pinned to the bottom of the bill sheet. */
 export type PinnedAction =
   | { kind: 'pay'; text: string } // housemate: "Send $120 to Ola" -> Pay (opens pay details)
-  | { kind: 'payProvider'; text: string } // payer: "Pay $192.80 for hydro" -> Pay
+  | { kind: 'payProvider'; text: string } // payer: "Pay $192.80 to service provider" -> Paid
   | { kind: 'confirm'; text: string; memberId: string } // payer: one payment to confirm
   | { kind: 'review'; text: string } // payer: several to confirm -> open progress
   | { kind: 'remind'; text: string; reminded: boolean } // payer: housemates unpaid
@@ -88,7 +88,7 @@ export function billView(
   // Pinned action (same order as the prototype)
   let pinned: PinnedAction = null
   if (iPay && !providerPaid) {
-    pinned = { kind: 'payProvider', text: `Pay ${formatMoney(bill.totalCents)} for ${bill.name.toLowerCase()}` }
+    pinned = { kind: 'payProvider', text: `Pay ${formatMoney(bill.totalCents)} to service provider` }
   } else if (iPay && confirmList.length === 1) {
     pinned = { kind: 'confirm', text: `1 payment to confirm`, memberId: confirmList[0] }
   } else if (iPay && confirmList.length > 1) {

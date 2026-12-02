@@ -14,7 +14,8 @@ const SAMPLE_REQUESTS: JoinRequest[] = [
   { id: 'req-tomi', userId: 'tomi', name: 'Tomi', hue: hueFromName('Tomi'), email: 'tomi@example.com', createdAt: '2026-01-01T00:00:00Z' },
 ]
 const SAMPLE_REMINDERS: Reminder[] = [
-  { id: 'rem-1', billId: 'internet', fromId: 'ola', createdAt: '2026-01-01T00:00:00Z', read: false },
+  // two hours before the demo opens, so it reads "2 h ago"
+  { id: 'rem-1', billId: 'internet', fromId: 'ola', createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(), read: false },
 ]
 const now = () => new Date().toISOString()
 

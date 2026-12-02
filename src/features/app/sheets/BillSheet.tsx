@@ -7,7 +7,7 @@ import { copyText } from '../../../lib/clipboard'
 import { openReceipt } from '../../../lib/receipts'
 import { isSplitLocked, isTodo, othersCount, settledCount, shareOf, splitTotals, statusOf, whoActed, type Bill } from '../../../lib/bills'
 import { billView, type PinnedAction } from '../../../lib/billView'
-import { daysBetween, shortDate } from '../../../lib/dates'
+import { countdown, daysBetween, shortDate } from '../../../lib/dates'
 import { centsToInput, formatMoney, splitEqual } from '../../../lib/money'
 import { hueFor, memberById, nameFor, useHouse, type House } from '../../house/house'
 import { categoryLabel } from '../../house/demoData'
@@ -438,7 +438,7 @@ function Pinned({ bill, action, onPay, onReview }: { bill: Bill; action: NonNull
     case 'payProvider':
       button = (
         <button type="button" className="nbt" onClick={onPay}>
-          Pay
+          {action.kind === 'payProvider' ? 'Paid' : 'Pay'}
         </button>
       )
       break
@@ -591,13 +591,46 @@ function CopyRow({ label, value, copy = value }: { label: string; value: string;
 /** Pay details: the payer's e-transfer detail and amount, then attach a receipt and Confirm. */
 function PayTo({ bill, back }: { bill: Bill; back: () => void }) {
   const house = useHouse()
-  const toast = useToast()
   const me = house.me.id
   const iPay = bill.payerId === me
   const payer = memberById(house, bill.payerId)
   const name = payer?.name ?? 'A former housemate'
   const todo = isTodo(bill, me)
   const [receipt, setReceipt] = useState<File | null>(null)
+
+  if (iPay && todo) {
+    const total = formatMoney(bill.totalCents)
+    return (
+      <>
+        <button type="button" className="ib" onClick={back} aria-label="Back">
+          <Icon name="left" size={20} />
+        </button>
+        <div className="pc">
+          <span className="pcm" aria-hidden="true">
+            {bill.emoji}
+          </span>
+          <b>Confirm</b>
+          <small className="pcs">
+            Confirm you have paid {total} to the service provider for {bill.name}
+          </small>
+          <small>
+            Bill due {shortDate(bill.dueDate)} {countdown(bill.dueDate, house.today)}
+          </small>
+        </div>
+        <ReceiptRow receipt={receipt} setReceipt={setReceipt} label="Attach payment receipt" />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            house.actions.payProvider(bill.id, receipt)
+            back()
+          }}
+        >
+          Confirm bill payment
+        </button>
+      </>
+    )
+  }
 
   return (
     <>
@@ -621,27 +654,12 @@ function PayTo({ bill, back }: { bill: Bill; back: () => void }) {
       </div>
       {todo && (
         <>
-          <label className={`atr ${receipt ? 'on' : ''}`}>
-            <input
-              type="file"
-              className="visually-hidden"
-              accept="image/*,application/pdf"
-              onChange={(e) => {
-                const file = e.target.files?.[0] ?? null
-                if (file && file.size > 20 * 1024 * 1024) return toast('That file is too big. Try a photo or a PDF under 5 MB.')
-                setReceipt(file)
-              }}
-            />
-            <Icon name="clip" size={16} />
-            <span>{receipt?.name ?? (iPay ? 'Attach provider invoice' : 'Attach receipt')}</span>
-            <em>{receipt ? 'Replace' : 'Optional'}</em>
-          </label>
+          <ReceiptRow receipt={receipt} setReceipt={setReceipt} label="Attach receipt" />
           <button
             type="button"
             className="btn"
             onClick={() => {
-              if (iPay) house.actions.payProvider(bill.id, receipt)
-              else house.actions.markSent(bill.id, receipt)
+              house.actions.markSent(bill.id, receipt)
               back()
             }}
           >
@@ -650,6 +668,28 @@ function PayTo({ bill, back }: { bill: Bill; back: () => void }) {
         </>
       )}
     </>
+  )
+}
+
+/** "Attach receipt · Optional": a photo or PDF, kept until Confirm. */
+function ReceiptRow({ receipt, setReceipt, label }: { receipt: File | null; setReceipt: (f: File | null) => void; label: string }) {
+  const toast = useToast()
+  return (
+    <label className={`atr ${receipt ? 'on' : ''}`}>
+      <input
+        type="file"
+        className="visually-hidden"
+        accept="image/*,application/pdf"
+        onChange={(e) => {
+          const file = e.target.files?.[0] ?? null
+          if (file && file.size > 20 * 1024 * 1024) return toast('That file is too big. Try a photo or a PDF under 5 MB.')
+          setReceipt(file)
+        }}
+      />
+      <Icon name="clip" size={16} />
+      <span>{receipt?.name ?? label}</span>
+      <em>{receipt ? 'Replace' : 'Optional'}</em>
+    </label>
   )
 }
 

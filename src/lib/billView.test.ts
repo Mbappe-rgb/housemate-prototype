@@ -65,7 +65,7 @@ describe('billView as the payer', () => {
     const v = asOla({})
     expect(v.head).toBe('You’re paying')
     expect(v.amountCents).toBe(48000)
-    expect(v.pinned).toEqual({ kind: 'payProvider', text: 'Pay $480 for internet' })
+    expect(v.pinned).toEqual({ kind: 'payProvider', text: 'Pay $480 to service provider' })
     expect(v.pill).toEqual({ kind: 'text', text: 'You’re paying' })
   })
   it('asks me to confirm one payment', () => {

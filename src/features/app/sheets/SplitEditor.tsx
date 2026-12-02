@@ -48,10 +48,10 @@ export function SplitEditor({
               : state.inputs
           onChange({ mode, inputs })
         }}
-        className="no-top"
+        className="no-top fseg"
       />
       {state.mode === 'equal' ? (
-        <div className="dl">
+        <div className="fsec frows">
           <div>
             <span>Each person pays</span>
             <b>{totalCents ? formatMoney(equal[equal.length - 1]) : '–'}</b>
@@ -65,7 +65,7 @@ export function SplitEditor({
         </div>
       ) : (
         <>
-          <div className="dl">
+          <div className="fsec frows">
             {members.map((m) => (
               <div key={m.id} className="ar">
                 <Avatar name={m.name} hue={m.hue} size={30} />
@@ -80,7 +80,7 @@ export function SplitEditor({
               </div>
             ))}
           </div>
-          <small className="hint" role="status" style={{ margin: '0 2px 10px' }}>
+          <small className="hint fnote" role="status">
             {status}
           </small>
         </>
