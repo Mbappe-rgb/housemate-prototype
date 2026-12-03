@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { Avatar } from '../../../components/Avatar'
 import { Segmented } from '../../../components/Segmented'
 import { Sheet } from '../../../components/Sheet'
+import { DatePicker } from '../../../components/DatePicker'
+import { addDays } from '../../../lib/dates'
 import { useHouse } from '../../house/house'
 import { CHORE_EMOJIS } from '../../house/demoData'
+import { EmojiPicker } from './EmojiPicker'
 
 /** New screen (the prototype only said "Add chore comes next"). Same patterns as Add a bill. */
 export function AddChoreSheet({ onClose }: { onClose: () => void }) {
@@ -28,16 +31,10 @@ export function AddChoreSheet({ onClose }: { onClose: () => void }) {
       <input className="fld" placeholder="e.g. Take out the recycling" aria-label="Chore name" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} />
 
       <h4>Emoji</h4>
-      <div className="ems" role="radiogroup" aria-label="Emoji">
-        {CHORE_EMOJIS.map((e) => (
-          <button key={e} type="button" role="radio" aria-checked={emoji === e} aria-label={`Emoji ${e}`} className={`eb ${emoji === e ? 'on' : ''}`} onClick={() => setEmoji(e)}>
-            {e}
-          </button>
-        ))}
-      </div>
+      <EmojiPicker value={emoji} options={CHORE_EMOJIS} onChange={setEmoji} />
 
       <h4 id="chore-who">Who’s doing it?</h4>
-      <div role="radiogroup" aria-labelledby="chore-who">
+      <div className="fgrp" role="radiogroup" aria-labelledby="chore-who">
         {house.members.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={assigneeId === m.id} className="opt" onClick={() => setAssigneeId(m.id)}>
             <Avatar name={m.name} hue={m.hue} size={30} />
@@ -61,7 +58,7 @@ export function AddChoreSheet({ onClose }: { onClose: () => void }) {
       />
 
       <h4>{recurrence === 'none' ? 'Due date' : 'Starts on'}</h4>
-      <input className="fld" type="date" min={house.today} aria-label="Due date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+      <DatePicker value={dueDate} onChange={setDueDate} today={house.today} min={house.today} max={addDays(house.today, 366)} />
 
       <button
         type="button"

@@ -1,68 +1,126 @@
-import { useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Link } from 'react-router'
 import { Avatar } from '../../../components/Avatar'
 import { Icon } from '../../../components/Icon'
+import { useToast } from '../../../components/Toast'
+import { balanceWith } from '../../../lib/bills'
+import { monthName, yearMonth } from '../../../lib/dates'
+import { formatMoney } from '../../../lib/money'
 import { useHouse } from '../../house/house'
-import { InvitePanel } from '../../invites/InvitePanel'
-import { Section } from '../parts'
 import { useAppUI } from '../ui'
 
+/** "Bankole, Ola, Dave and you" */
+function memberLine(others: string[]) {
+  if (!others.length) return 'Just you so far'
+  return `${others.join(', ')} and you`
+}
+
+/** Household: a profile-style page for everyone who lives here. */
 export function HouseholdScreen() {
   const house = useHouse()
   const ui = useAppUI()
-  const navigate = useNavigate()
+  const toast = useToast()
+  const [open, setOpen] = useState(false)
+  const me = house.me.id
+  const count = house.members.length
+  const thisMonth = house.today.slice(0, 7)
+  const dueThisMonth = house.bills.filter((b) => b.dueDate.startsWith(thisMonth)).reduce((sum, b) => sum + b.totalCents, 0)
 
   return (
-    <div className="scr">
-      <div className="obh" style={{ marginBottom: 10 }}>
-        <button type="button" className="ib" onClick={() => navigate('..')} aria-label="Back">
-          <Icon name="back" size={20} />
-        </button>
-        <h1 style={{ flex: 1, fontSize: 17, margin: 0 }}>Household</h1>
-        <span className="end" />
+    <div className="v2">
+      <div className="hero2 hhero">
+        <div className="hrow">
+          <Link to=".." className="cbtn" aria-label="Back to Home">
+            <Icon name="left" size={20} />
+          </Link>
+          <span className="hht">Household</span>
+          <button type="button" className="cbtn" onClick={() => toast('Editing the household comes next')} aria-label="Edit household">
+            <Icon name="edit" size={18} />
+          </button>
+        </div>
       </div>
 
-      <div className="card" style={{ padding: 18, textAlign: 'center' }}>
-        <div className="logo sm" aria-hidden="true">
+      <div className="sh2 hsheet">
+        <span className="hav" aria-hidden="true">
           🏠
-        </div>
-        <b style={{ fontSize: 20 }}>{house.household.name}</b>
-        <small style={{ display: 'block', marginTop: 4 }}>
-          {house.members.length} {house.members.length === 1 ? 'housemate' : 'housemates'}
+        </span>
+        <h1 className="hname">{house.household.name}</h1>
+        <small className="hcount">
+          {count} {count === 1 ? 'member' : 'members'}
         </small>
-      </div>
 
-      <Section title="Members">
-        <div className="card" style={{ padding: '4px 14px' }}>
-          {house.members.map((m) => (
-            <div key={m.id} className="mr" style={{ padding: '11px 0' }}>
-              <Avatar name={m.name} hue={m.hue} size={40} />
-              <span>
-                {m.id === house.me.id ? 'You' : m.name}
-                {m.etransferEmail && <small style={{ display: 'block', fontWeight: 400 }}>{m.etransferEmail}</small>}
-              </span>
-              {m.role === 'owner' && <em className="tg ok">Admin</em>}
-              {m.id === house.me.id ? (
-                <em className="tg">You</em>
-              ) : (
-                house.isAdmin && (
-                  <button type="button" className="tg" onClick={() => ui.confirmRemove(m.id)} aria-label={`Remove ${m.name}`}>
-                    Remove
-                  </button>
-                )
-              )}
-            </div>
-          ))}
+        {house.isAdmin && house.joinRequests.length > 0 && (
+          <button type="button" className="notice" onClick={ui.openNotifications}>
+            <Icon name="household" size={20} />
+            <span>
+              {house.joinRequests.length === 1 ? `${house.joinRequests[0].name} wants` : `${house.joinRequests.length} people want`} to join
+            </span>
+            <Icon name="right" size={18} />
+          </button>
+        )}
+
+        <div className="wrow hbill">
+          <div>
+            <b>Household bills</b>
+            <small>Due this {monthName(yearMonth(house.today).month)}</small>
+          </div>
+          <b className="hsum">{formatMoney(Math.round(dueThisMonth / 100) * 100)}</b>
         </div>
-      </Section>
 
-      <Section title="Invite housemates">
-        <InvitePanel />
-        {!house.isAdmin && <small className="hint">The admin approves everyone who asks to join.</small>}
-      </Section>
+        <div className="wcard">
+          <button type="button" className="mtog" onClick={() => setOpen(!open)} aria-expanded={open}>
+            <span className="avs">
+              {house.members.slice(0, 4).map((m) => (
+                <Avatar key={m.id} name={m.name} hue={m.hue} size={30} />
+              ))}
+            </span>
+            <span className="mtx">{memberLine(house.members.filter((m) => m.id !== me).map((m) => m.name))}</span>
+            <span className={`chv ${open ? 'rot' : ''}`} aria-hidden="true">
+              <Icon name="down" size={18} />
+            </span>
+          </button>
+          {open &&
+            house.members.map((m) => {
+              const isMe = m.id === me
+              const net = balanceWith(house.bills, me, m.id)
+              const chip = net > 0 ? ['ok', `Owes you ${formatMoney(net)}`] : net < 0 ? ['w', `You owe ${formatMoney(-net)}`] : ['', 'Settled']
+              return (
+                <button key={m.id} type="button" className="mr2" onClick={() => (isMe ? ui.openEditProfile() : ui.openMember(m.id))} aria-label={isMe ? 'Your account' : `${m.name}, ${chip[1]}`}>
+                  <Avatar name={m.name} hue={m.hue} size={40} />
+                  <span className="mn">
+                    <b>
+                      {m.name}
+                      {isMe && <em className="tg">You</em>}
+                      {m.role === 'owner' && <em className="tg ok">Admin</em>}
+                    </b>
+                    <small>{isMe ? 'Your account' : m.etransfer || 'No e-transfer details yet'}</small>
+                  </span>
+                  {!isMe && <em className={`tg ${chip[0]}`}>{chip[1]}</em>}
+                </button>
+              )
+            })}
+        </div>
 
-      <button type="button" className="btn sec" style={{ marginTop: 18, color: 'var(--warn)' }} onClick={ui.confirmLeave}>
-        Leave household
-      </button>
+        <div className="lbl">
+          <Icon name="bill" size={16} />
+          Other
+        </div>
+        {(
+          [
+            ['📄', 'Reports', ui.openReports],
+            ['🔗', 'Invite people', ui.openInvite],
+            ['🚪', 'Leave household', ui.confirmLeave],
+          ] as const
+        ).map(([emoji, label, act]) => (
+          <button key={label} type="button" className="wrow" onClick={act}>
+            <span className="wem" aria-hidden="true">
+              {emoji}
+            </span>
+            <b>{label}</b>
+            <Icon name="right" size={16} />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

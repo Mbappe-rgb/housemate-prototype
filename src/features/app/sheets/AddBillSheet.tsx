@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Avatar } from '../../../components/Avatar'
 import { Segmented } from '../../../components/Segmented'
 import { Sheet } from '../../../components/Sheet'
+import { DatePicker } from '../../../components/DatePicker'
 import { addDays } from '../../../lib/dates'
 import { parseMoney } from '../../../lib/money'
 import { useHouse } from '../../house/house'
 import { BILL_CATEGORIES, BILL_EMOJIS } from '../../house/demoData'
+import { EmojiPicker } from './EmojiPicker'
 import { SplitEditor } from './SplitEditor'
 import { splitAmounts, splitIsValid, type SplitState } from './split'
 
@@ -22,7 +23,7 @@ export function AddBillSheet({ onClose }: { onClose: () => void }) {
 
   const total = parseMoney(amount)
   const totalOk = total !== null && total > 0
-  const valid = name.trim().length > 0 && totalOk && splitIsValid(split, house.members, total) && dueDate >= addDays(house.today, -365)
+  const valid = name.trim().length > 0 && totalOk && splitIsValid(split, house.members, total) && dueDate >= house.today
   const payerName = payerId === house.me.id ? 'you' : (house.members.find((m) => m.id === payerId)?.name ?? '')
 
   return (
@@ -41,6 +42,7 @@ export function AddBillSheet({ onClose }: { onClose: () => void }) {
         ]}
         value={type}
         onChange={setType}
+        className="mt"
       />
 
       <h4>Bill name and total</h4>
@@ -75,33 +77,33 @@ export function AddBillSheet({ onClose }: { onClose: () => void }) {
       </select>
 
       <h4>Emoji</h4>
-      <div className="ems" role="radiogroup" aria-label="Emoji">
-        {BILL_EMOJIS.map((e) => (
-          <button key={e} type="button" role="radio" aria-checked={emoji === e} aria-label={`Emoji ${e}`} className={`eb ${emoji === e ? 'on' : ''}`} onClick={() => setEmoji(e)}>
-            {e}
-          </button>
-        ))}
-      </div>
+      <EmojiPicker value={emoji} options={BILL_EMOJIS} onChange={setEmoji} />
 
       <h4>Split</h4>
-      <SplitEditor state={split} onChange={setSplit} members={house.members} meId={house.me.id} totalCents={totalOk ? total : null} />
-
-      <h4 id="add-payer">Pay to</h4>
-      <div role="radiogroup" aria-labelledby="add-payer">
-        {house.members.map((m) => (
-          <button key={m.id} type="button" role="radio" aria-checked={payerId === m.id} className="opt" onClick={() => setPayerId(m.id)}>
-            <Avatar name={m.name} hue={m.hue} size={30} />
-            <span>{m.id === house.me.id ? `Me (${m.name})` : m.name}</span>
-            <i className="rd" />
-          </button>
-        ))}
+      {/* Split style and the amounts: one card, separated inside */}
+      <div className="fgrp">
+        <SplitEditor state={split} onChange={setSplit} members={house.members} meId={house.me.id} totalCents={totalOk ? total : null} />
       </div>
-      <small className="hint" style={{ margin: '4px 2px' }}>
-        Everyone else pays {payerName} back.
-      </small>
+
+      {/* Who pays: its own card, apart from the split */}
+      <div className="fgrp fsep">
+        <div>
+          <label className="fpick">
+            <span>Who pays the bill</span>
+            <select className="fld sel" value={payerId} onChange={(e) => setPayerId(e.target.value)}>
+              {house.members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.id === house.me.id ? `Me (${m.name})` : m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small className="hint fnote">Everyone else pays {payerName} back.</small>
+        </div>
+      </div>
 
       <h4>Due date</h4>
-      <input className="fld" type="date" min={addDays(house.today, -365)} max={addDays(house.today, 366)} aria-label="Due date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+      <DatePicker value={dueDate} onChange={setDueDate} today={house.today} min={house.today} max={addDays(house.today, 366)} />
       {type === 'monthly' && <small className="hint">Repeats on this day every month.</small>}
 
       <button

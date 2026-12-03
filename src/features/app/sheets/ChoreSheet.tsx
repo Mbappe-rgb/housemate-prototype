@@ -20,7 +20,7 @@ export function ChoreSheet({ choreId, onClose }: { choreId: string; onClose: () 
   return (
     <Sheet label="Chore details" onClose={onClose}>
       <div className="top">
-        <span className="em" aria-hidden="true">
+        <span className="bi" style={{ width: 44, height: 44, fontSize: 22 }} aria-hidden="true">
           {chore.emoji}
         </span>
         <div>
@@ -30,7 +30,7 @@ export function ChoreSheet({ choreId, onClose }: { choreId: string; onClose: () 
       </div>
       <div className="dl" style={{ marginTop: 14 }}>
         <div>
-          <span>For</span>
+          <span>Assigned to</span>
           <b>{nameFor(house, chore.assigneeId)}</b>
         </div>
         <div>
@@ -89,9 +89,6 @@ export function ChoreSheet({ choreId, onClose }: { choreId: string; onClose: () 
             Delete chore
           </button>
         ))}
-      <button type="button" className="lk" onClick={onClose}>
-        Close
-      </button>
     </Sheet>
   )
 }

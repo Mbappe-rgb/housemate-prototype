@@ -91,6 +91,14 @@ export function dueText(due: ISODate, today: ISODate): string {
   return `due ${shortDate(due)}, in ${diff} days`
 }
 
+/** "(14 days left)", "(1 day left)", "(due today)", "(3 days overdue)" */
+export function countdown(due: ISODate, today: ISODate): string {
+  const diff = daysBetween(today, due)
+  if (diff === 0) return '(due today)'
+  if (diff > 0) return `(${diff} ${diff === 1 ? 'day' : 'days'} left)`
+  return `(${-diff} ${diff === -1 ? 'day' : 'days'} overdue)`
+}
+
 /** Headline status: "Due today", "Due Oct 8 (tomorrow)", "Due Oct 15 (8 days)", "Past due since Oct 3". */
 export function dueHeadline(due: ISODate, today: ISODate): string {
   const diff = daysBetween(today, due)
@@ -121,9 +129,22 @@ export function yearMonth(d: ISODate): { year: number; month: number } {
   return { year: y, month: m }
 }
 
+/** "Just now", "5 min ago", "3 h ago", "2 days ago" for a timestamp. */
+export function relativeTime(iso: string, now: Date = new Date()): string {
+  const mins = Math.round((now.getTime() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins} min ago`
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.round(hours / 24)
+  return days === 1 ? 'Yesterday' : `${days} days ago`
+}
+
+/** The small line at the top of Home, by time of day. */
 export function greeting(now: Date = new Date()): string {
   const h = now.getHours()
+  if (h < 5 || h >= 22) return 'Night owl mode'
   if (h < 12) return 'Good morning'
-  if (h < 18) return 'Good afternoon'
+  if (h < 17) return 'Afternoon check-in'
   return 'Good evening'
 }
