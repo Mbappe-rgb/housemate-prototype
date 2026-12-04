@@ -6,6 +6,7 @@ import { copyText } from '../../lib/clipboard'
 import { useHouse } from '../house/house'
 import { formatCode, inviteLink } from './inviteFormat'
 import { QrCode } from './QrCode'
+import { sendInviteEmails } from './sendInviteEmails'
 
 type Tab = 'email' | 'link' | 'qr'
 
@@ -24,6 +25,7 @@ export function InvitePanelView({ token, householdName, emptyMessage, onReset, r
   const [tab, setTab] = useState<Tab>('link')
   const [email, setEmail] = useState('')
   const [emails, setEmails] = useState<string[]>([])
+  const [sending, setSending] = useState(false)
 
   if (!token) return <p className="hint">{emptyMessage ?? 'Invites aren’t available right now.'}</p>
 
@@ -39,6 +41,14 @@ export function InvitePanelView({ token, householdName, emptyMessage, onReset, r
     }
     if (!emails.includes(e)) setEmails([...emails, e])
     setEmail('')
+  }
+
+  // HouseMate emails each person their own invite (no email app needed)
+  const send = async () => {
+    setSending(true)
+    const ok = await sendInviteEmails(emails, toast)
+    setSending(false)
+    if (ok) setEmails([])
   }
 
   const share = async () => {
@@ -97,19 +107,13 @@ export function InvitePanelView({ token, householdName, emptyMessage, onReset, r
                 </span>
               ))
             ) : (
-              <small className="hint">Add the emails of the people you live with. We’ll open your email app with the invite ready to send.</small>
+              <small className="hint">Add the emails of the people you live with. We’ll email each of them an invite.</small>
             )}
           </div>
           {emails.length > 0 && (
-            <a
-              className="btn"
-              style={{ marginTop: 12 }}
-              href={`mailto:${emails.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(
-                `Join ${householdName} on HouseMate`,
-              )}&body=${encodeURIComponent(message)}`}
-            >
-              Email {emails.length} {emails.length > 1 ? 'people' : 'person'}
-            </a>
+            <button type="button" className="btn" style={{ marginTop: 12 }} disabled={sending || emails.length > 10} onClick={() => void send()}>
+              {sending ? 'Sending…' : emails.length > 10 ? 'Up to 10 at a time' : `Email ${emails.length} ${emails.length > 1 ? 'people' : 'person'}`}
+            </button>
           )}
         </>
       )}
