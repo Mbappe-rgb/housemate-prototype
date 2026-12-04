@@ -2,6 +2,28 @@
 
 Short record of product and technical decisions, newest first. Each one says what we chose and why.
 
+## 2026-12-03: Emails (Phase 7)
+
+Emails go through Resend from two Supabase Edge Functions. The Resend key and sender address are Supabase
+function secrets (`RESEND_API_KEY`, `EMAIL_FROM`), never in the repo. Sign-up and password emails use Resend as
+Supabase Auth's custom SMTP.
+
+- **Send invite emails each address its own invite**: single use, 7 days, made by `create_email_invite`. Any member
+  can invite, up to 20 email invites per household per day (Resend's free plan sends 100 a day in total). Joining
+  still needs the admin's approval.
+- **An email invite also lets that address sign up**, without adding it to `allowed_signups` by hand.
+- **Reminder emails:** bills 2 days before they're due (to everyone who hasn't sent or paid; the payer is reminded
+  to pay the provider), chores on the morning they're due, and an email whenever the payer taps Remind. Nothing goes
+  out before 8 am in the household's time zone. Profile's Notifications, Bill reminders and Chore reminders switches
+  control them.
+- **Each email goes out once.** `reminders_sent` records it before sending, and the record is removed if Resend
+  fails so the next run tries again.
+- **pg_cron wakes the worker every 5 minutes**, and a Remind wakes it straight away. The worker only accepts calls
+  carrying a secret that was generated inside the database vault.
+- **Every reminder email has a one-click "turn off all emails" link** (`/unsubscribe`, no sign-in needed). It
+  switches Notifications off, and the person can turn them back on in Profile.
+- **Not yet emailed:** join requests and decisions, and "email this report". They stay in the app for now.
+
 ## 2026-12-01: v6 design update
 
 Follows `docs/design/v6-screen-map.pdf`. Where its tables and its newer screenshots disagree, the screenshots and the

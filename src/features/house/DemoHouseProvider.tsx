@@ -171,6 +171,10 @@ export function DemoHouseProvider({
         setInviteCode(demoCode())
         toast('Link reset. The old link no longer works.')
       },
+      sendInvites: async (emails) => {
+        toast(emails.length === 1 ? 'Invite sent (demo: no email goes out)' : `${emails.length} invites sent (demo: no emails go out)`)
+        return true
+      },
       decideRequest: async (requestId, approve) => {
         const req = joinRequests.find((r) => r.id === requestId)
         setJoinRequests((all) => all.filter((r) => r.id !== requestId))

@@ -10,6 +10,7 @@ import { LogInPage } from '../features/auth/LogInPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { PrivacyPage } from '../features/auth/PrivacyPage'
+import { UnsubscribePage } from '../features/auth/UnsubscribePage'
 import { PayDetailsPage } from '../features/onboarding/PayDetailsPage'
 import { NamePage } from '../features/onboarding/NamePage'
 import { HouseholdChoicePage } from '../features/onboarding/HouseholdChoicePage'
@@ -79,6 +80,9 @@ export default function App() {
 
             {/* Opened from the reset email; works whatever stage they're at */}
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+            {/* "Turn off all emails" link in reminder emails; no sign-in needed */}
+            <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
             {/* Signed in, setting up */}
             <Route element={<Gate stage="/setup/name" />}>
