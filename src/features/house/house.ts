@@ -90,6 +90,8 @@ export type HouseActions = {
   leaveHousehold: (newAdminId?: string) => Promise<string | null>
   removeMember: (memberId: string) => Promise<string | null>
   resetInvite: () => Promise<void>
+  /** emails a single-use invite to each address; resolves true when at least one was sent */
+  sendInvites: (emails: string[]) => Promise<boolean>
   decideRequest: (requestId: string, approve: boolean) => Promise<void>
 }
 

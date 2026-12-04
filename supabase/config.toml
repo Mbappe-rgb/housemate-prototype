@@ -419,3 +419,11 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Phase 7 emails. send-emails is called by pg_cron with the worker secret, not a user's sign-in,
+# so the gateway's sign-in check is off and the function checks the secret itself.
+[functions.send-emails]
+verify_jwt = false
+
+[functions.send-invite-email]
+verify_jwt = true

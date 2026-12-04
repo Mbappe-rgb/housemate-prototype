@@ -74,13 +74,23 @@ To test the join flow you need two allowlisted accounts, ideally on two phones.
 month's copy of monthly bills. Details in `docs/decisions.md`.
 
 **Payments and reminders:** housemates mark their share **Sent**; the person who paid the bill confirms it as
-**Paid**. Reminders show in the app (emails come in Phase 7). Details in `docs/decisions.md`.
+**Paid**. Reminders show in the app and by email. Details in `docs/decisions.md`.
 
 **Install on a phone:** open the site, then Share → Add to Home Screen (iPhone) or ⋮ → Install app (Android).
 
-**Password resets:** Supabase's built-in email only reaches your Supabase team until we set up
-custom email (Phase 7). Until then, reset a tester's password from the dashboard
-(Authentication > Users).
+**Emails** are sent by Resend (domain `mail.housematesapp.online`). Sign-up and password emails use it as Supabase
+Auth's custom SMTP. Invite and reminder emails come from two Edge Functions in `supabase/functions`:
+`send-invite-email` (Invite people → Send invite) and `send-emails` (the reminder worker; pg_cron runs it every 5
+minutes). Their settings are Supabase function secrets, never in the repo:
+
+```bash
+npx supabase secrets set RESEND_API_KEY=your-resend-key
+npx supabase secrets set "EMAIL_FROM=HouseMates <no-reply@mail.housematesapp.online>"
+npx supabase functions deploy send-emails send-invite-email
+```
+
+Each reminder email is recorded in `reminders_sent`, so it goes out once. The worker's logs are in the Supabase
+dashboard under Edge Functions.
 
 ## Folder layout
 

@@ -18,6 +18,7 @@ export function InvitePage() {
   const [email, setEmail] = useState('')
   const [emails, setEmails] = useState<string[]>([])
   const [resetting, setResetting] = useState(false)
+  const [busy, setBusy] = useState(false)
   const token = house.inviteCode
 
   if (!token) {
@@ -43,12 +44,16 @@ export function InvitePage() {
     setEmail('')
   }
 
-  const send = () => {
+  // HouseMate emails each person their own single-use invite
+  const send = async () => {
     if (typed && !EMAIL.test(typed)) return toast('Check that email address')
+    if (recipients.length > 10) return toast('Send up to 10 invites at a time')
     setEmails(recipients)
     setEmail('')
-    // Opens the person's own email app; HouseMate sends emails itself from Phase 7
-    window.location.href = `mailto:${recipients.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(`Join ${name} on HouseMate`)}&body=${encodeURIComponent(message)}`
+    setBusy(true)
+    const ok = await house.actions.sendInvites(recipients)
+    setBusy(false)
+    if (ok) setEmails([])
   }
 
   const share = async () => {
@@ -69,8 +74,8 @@ export function InvitePage() {
       onBack={goBack}
       footer={
         <>
-          <button type="button" className="btn" onClick={sending ? send : () => copyText(message, toast, 'invite')}>
-            {!sending ? 'Copy invite' : recipients.length > 1 ? 'Send invites' : 'Send invite'}
+          <button type="button" className="btn" disabled={busy} onClick={sending ? () => void send() : () => copyText(message, toast, 'invite')}>
+            {busy ? 'Sending…' : !sending ? 'Copy invite' : recipients.length > 1 ? 'Send invites' : 'Send invite'}
           </button>
           <button type="button" className="lk" onClick={() => void share()}>
             Share link

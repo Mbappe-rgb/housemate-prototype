@@ -45,6 +45,7 @@ export type Database = {
           email: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -68,6 +69,7 @@ export type Database = {
           sent_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           bill_id: string
@@ -128,6 +130,7 @@ export type Database = {
           split_mode: string
           total_cents: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -197,6 +200,7 @@ export type Database = {
           recurrence: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           created_at?: string
@@ -263,6 +267,30 @@ export type Database = {
           },
         ]
       }
+      email_tokens: {
+        Row: {
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          token?: string
+          user_id: string
+        }
+        Update: {
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       household_members: {
         Row: {
           household_id: string
@@ -270,6 +298,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           household_id: string
           joined_at?: string
@@ -308,6 +337,7 @@ export type Database = {
           name: string
           timezone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -347,7 +377,9 @@ export type Database = {
           revoked_at: string | null
           token: string
           uses: number
+          invite_status: string | null
         }
+        ComputedFields: "invite_status"
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -403,6 +435,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           created_at?: string
@@ -467,6 +500,7 @@ export type Database = {
           read_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bill_id?: string | null
           created_at?: string
@@ -535,6 +569,7 @@ export type Database = {
           privacy_accepted_at: string | null
           theme: string
         }
+        ComputedFields: never
         Insert: {
           avatar_hue?: number
           bank_name?: string | null
@@ -578,6 +613,7 @@ export type Database = {
           sent_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id: string
@@ -621,7 +657,11 @@ export type Database = {
       can_listen: { Args: { p_topic: string }; Returns: boolean }
       can_read_receipt: { Args: { p_name: string }; Returns: boolean }
       can_upload_receipt: { Args: { p_name: string }; Returns: boolean }
-      cancel_join_request: { Args: never; Returns: undefined }
+      cancel_join_request: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      claim_due_emails: { Args: { p_limit?: number }; Returns: Json }
       complete_chore: { Args: { p_chore: string }; Returns: undefined }
       compute_shares: {
         Args: {
@@ -661,6 +701,7 @@ export type Database = {
         }
         Returns: string
       }
+      create_email_invite: { Args: { p_email: string }; Returns: Json }
       create_household: {
         Args: { p_name: string; p_timezone?: string }
         Returns: string
@@ -671,16 +712,30 @@ export type Database = {
       }
       delete_bill: { Args: { p_bill: string }; Returns: undefined }
       delete_chore: { Args: { p_chore: string }; Returns: undefined }
-      generate_invite_token: { Args: never; Returns: string }
+      email_has_invite: { Args: { p_email: string }; Returns: boolean }
+      email_worker_ok: { Args: { p_secret: string }; Returns: boolean }
+      generate_invite_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_invite_link: { Args: { p_household: string }; Returns: string }
       hook_before_user_created: { Args: { event: Json }; Returns: Json }
       household_today: { Args: { h: string }; Returns: string }
       invite_status: {
-        Args: { inv: Database["public"]["Tables"]["invites"]["Row"] }
+        Args: {
+          inv: Omit<
+            Database["public"]["Tables"]["invites"]["Row"],
+            Database["public"]["Tables"]["invites"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       is_member: { Args: { h: string }; Returns: boolean }
       is_owner: { Args: { h: string }; Returns: boolean }
+      kick_email_worker: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       leave_household: { Args: { p_new_admin?: string }; Returns: undefined }
       list_join_requests: {
         Args: { p_household: string }
@@ -693,19 +748,23 @@ export type Database = {
           user_id: string
         }[]
       }
-      mark_notifications_read: { Args: never; Returns: undefined }
+      mark_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       mark_share_sent: {
         Args: { p_bill: string; p_sent: boolean }
         Returns: undefined
       }
       member_order: { Args: { h: string }; Returns: string[] }
-      my_join_request: { Args: never; Returns: Json }
+      my_join_request: { Args: Record<PropertyKey, never>; Returns: Json }
       new_link_invite: { Args: { creator: string; h: string }; Returns: string }
       preview_invite: { Args: { p_token: string }; Returns: Json }
       receipt_path_parts: {
         Args: { p_name: string }
         Returns: Record<string, unknown>
       }
+      release_emails: { Args: { p_ids: string[] }; Returns: undefined }
       remove_member: {
         Args: { p_household: string; p_user: string }
         Returns: undefined
@@ -713,7 +772,10 @@ export type Database = {
       reopen_chore: { Args: { p_chore: string }; Returns: undefined }
       request_to_join: { Args: { p_token: string }; Returns: string }
       reset_invite_link: { Args: { p_household: string }; Returns: string }
-      roll_all_recurring_bills: { Args: never; Returns: number }
+      roll_all_recurring_bills: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       roll_household_bills: { Args: { p_household: string }; Returns: number }
       roll_recurring_bills: { Args: { p_household: string }; Returns: number }
       send_bill_reminder: {
@@ -725,6 +787,7 @@ export type Database = {
         Returns: undefined
       }
       shares_household: { Args: { other: string }; Returns: boolean }
+      unsubscribe_email: { Args: { p_token: string }; Returns: boolean }
       update_bill_settings: {
         Args: { p_bill: string; p_payer: string; p_recurrence: string }
         Returns: undefined
