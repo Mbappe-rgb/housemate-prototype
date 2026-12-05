@@ -28,9 +28,9 @@ function build(d: Due): Email {
   const x = d.data
   const hi = d.name ? `Hi ${esc(d.name)},` : 'Hi,'
   const off = `${APP_URL}/unsubscribe?t=${d.unsubscribe}`
-  const footer = `You get this because reminders are on in HouseMate. <a href="${esc(APP_URL)}/profile" style="color:#7a7d86">Choose which reminders you get</a> or <a href="${esc(off)}" style="color:#7a7d86">turn off all emails</a>.`
+  const footer = `You get this because reminders are on in HouseMates. <a href="${esc(APP_URL)}/profile" style="color:#7a7d86">Choose which reminders you get</a> or <a href="${esc(off)}" style="color:#7a7d86">turn off all emails</a>.`
   const headers = { 'List-Unsubscribe': `<${off}>` }
-  const open = { label: 'Open HouseMate', url: `${APP_URL}/` }
+  const open = { label: 'Open HouseMates', url: `${APP_URL}/` }
   const icon = x.emoji ? `${x.emoji} ` : ''
   const amount = money(x.amount_cents ?? 0, x.currency)
   const payer = x.payer_name ?? 'the person who paid'

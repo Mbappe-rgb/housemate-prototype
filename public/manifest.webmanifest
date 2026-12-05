@@ -1,6 +1,6 @@
 {
-  "name": "HouseMate",
-  "short_name": "HouseMate",
+  "name": "HouseMates",
+  "short_name": "HouseMates",
   "description": "Split bills and share chores with your housemates.",
   "start_url": "/",
   "scope": "/",

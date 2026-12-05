@@ -186,7 +186,7 @@ export function HomeScreen() {
           <Empty title="Nothing to pay" text="You’re all caught up." icon="check" />
         ) : (
           <>
-            <Empty title="No bills yet" text="Add rent, internet or hydro and HouseMate splits it for you." icon="bill" />
+            <Empty title="No bills yet" text="Add rent, internet or hydro and HouseMates splits it for you." icon="bill" />
             <button type="button" className="btn" onClick={ui.openAddBill}>
               Add your first bill
             </button>

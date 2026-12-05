@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
 
 /**
- * HouseMate emails each address its own single-use, 7-day invite (the send-invite-email function).
+ * HouseMates emails each address its own single-use, 7-day invite (the send-invite-email function).
  * Shows a toast with the outcome. Resolves true when at least one invite was sent.
  */
 export async function sendInviteEmails(emails: string[], toast: (msg: string) => void): Promise<boolean> {

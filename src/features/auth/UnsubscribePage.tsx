@@ -22,7 +22,7 @@ export function UnsubscribePage() {
   const title = state === 'working' ? 'One moment…' : state === 'done' ? 'Emails turned off' : 'That link didn’t work'
   const subtitle =
     state === 'working'
-      ? 'Turning off your HouseMate emails.'
+      ? 'Turning off your HouseMates emails.'
       : state === 'done'
         ? 'You won’t get reminder emails anymore. Turn Notifications back on in Profile whenever you like.'
         : 'Turn emails off in the app instead: Profile → Notifications.'
@@ -31,7 +31,7 @@ export function UnsubscribePage() {
     <AuthPage title={title} subtitle={subtitle}>
       <Spacer />
       <Link to="/" className="btn">
-        Open HouseMate
+        Open HouseMates
       </Link>
     </AuthPage>
   )

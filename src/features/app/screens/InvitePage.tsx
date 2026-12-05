@@ -32,7 +32,7 @@ export function InvitePage() {
   const name = house.household.name
   const link = inviteLink(token)
   const code = formatCode(token)
-  const message = `Join ${name} on HouseMate to split bills and chores: ${link}`
+  const message = `Join ${name} on HouseMates to split bills and chores: ${link}`
   const typed = email.trim()
   // What Send would email: the added ones, plus a valid address still in the field
   const recipients = EMAIL.test(typed) && !emails.includes(typed) ? [...emails, typed] : emails
@@ -44,7 +44,7 @@ export function InvitePage() {
     setEmail('')
   }
 
-  // HouseMate emails each person their own single-use invite
+  // HouseMates emails each person their own single-use invite
   const send = async () => {
     if (typed && !EMAIL.test(typed)) return toast('Check that email address')
     if (recipients.length > 10) return toast('Send up to 10 invites at a time')

@@ -31,7 +31,7 @@ export function InvitePanelView({ token, householdName, emptyMessage, onReset, r
 
   const link = inviteLink(token)
   const code = formatCode(token)
-  const message = `Join ${householdName} on HouseMate to split bills and chores: ${link}`
+  const message = `Join ${householdName} on HouseMates to split bills and chores: ${link}`
 
   const addEmail = () => {
     const e = email.trim()
@@ -43,7 +43,7 @@ export function InvitePanelView({ token, householdName, emptyMessage, onReset, r
     setEmail('')
   }
 
-  // HouseMate emails each person their own invite (no email app needed)
+  // HouseMates emails each person their own invite (no email app needed)
   const send = async () => {
     setSending(true)
     const ok = await sendInviteEmails(emails, toast)

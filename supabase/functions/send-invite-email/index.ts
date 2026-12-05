@@ -42,13 +42,13 @@ Deno.serve(async (req) => {
       preview: `Split bills and chores with ${household_name}`,
       heading: `${esc(inviter_name)} invited you to ${esc(household_name)}`,
       lines: [
-        `HouseMate is where ${esc(household_name)} splits bills and shares chores.`,
+        `HouseMates is where ${esc(household_name)} splits bills and shares chores.`,
         `Tap the button to join. You can also enter the code <b style="font-family:ui-monospace,Menlo,monospace">${esc(code)}</b> in the app.`,
       ],
       button: { label: `Join ${household_name}`, url: link },
-      footer: `This invite works once and expires in 7 days. You got it because ${esc(inviter_name)} entered your address in HouseMate. Not expecting it? You can ignore this email.`,
+      footer: `This invite works once and expires in 7 days. You got it because ${esc(inviter_name)} entered your address in HouseMates. Not expecting it? You can ignore this email.`,
     })
-    outgoing.push({ to, subject: `${inviter_name} invited you to ${household_name} on HouseMate`, html, text })
+    outgoing.push({ to, subject: `${inviter_name} invited you to ${household_name} on HouseMates`, html, text })
   }
 
   if (outgoing.length > 0) {

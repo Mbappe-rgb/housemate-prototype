@@ -57,7 +57,7 @@ export function SignUpPage() {
   }
 
   return (
-    <AuthPage title="Create your account" subtitle="It only takes a minute. HouseMate is invite-only while we test." back="/privacy">
+    <AuthPage title="Create your account" subtitle="It only takes a minute. HouseMates is invite-only while we test." back="/privacy">
       <form onSubmit={onSubmit} noValidate style={{ display: 'contents' }}>
         <Field label="First name" placeholder="First name" autoComplete="given-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
         <Field label="Email" placeholder="Email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
