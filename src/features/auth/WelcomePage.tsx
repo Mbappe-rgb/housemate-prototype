@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Wordmark } from '../../components/Brand'
 import { Link } from 'react-router'
 import { useTheme } from '../../app/theme'
 import { ChoresIllustration, OweIllustration, SplitIllustration } from './illustrations'
@@ -49,6 +50,7 @@ export function WelcomePage() {
         if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1))
       }}
     >
+      <Wordmark className="iwm" />
       <button type="button" className="inx" onClick={() => go(i + 1)}>
         Next
       </button>

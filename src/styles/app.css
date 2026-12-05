@@ -957,3 +957,11 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 .ntx small { font-size: 13px; color: var(--faint); margin-top: 2px; }
 .ntc:not(.new) .ntx b { font-weight: 600; }
 .ndot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); align-self: center; }
+
+/* HouseMates logo (components/Brand.tsx): transparent images used as masks, coloured by --logo */
+.bword, .bmark { display: inline-block; flex: none; background: var(--logo); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+.bword { --src: url(/brand/wordmark.png); height: 22px; aspect-ratio: 838 / 118; }
+.bmark { --src: url(/brand/mark.png); width: 56px; aspect-ratio: 393 / 314; }
+.lmk { display: block; width: 72px; margin: 0 auto 16px; }
+.iwm { position: absolute; z-index: 2; left: 24px; top: calc(48px + env(safe-area-inset-top)); height: 20px; background: #fff; }
+@media (max-height: 620px) { .iwm { top: calc(12px + env(safe-area-inset-top)); } }
