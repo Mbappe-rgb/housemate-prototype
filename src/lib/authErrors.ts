@@ -6,7 +6,7 @@ export function friendlyAuthError(error: MaybeAuthError): string {
   const code = error?.code ?? ''
 
   if (message.includes('invite-only') || code.startsWith('hook')) {
-    return 'This demo is invite-only. Ask the HouseMate team to add your email.'
+    return 'This demo is invite-only. Ask the HouseMates team to add your email.'
   }
   if (code === 'user_already_exists' || message.includes('already registered')) {
     return 'An account with this email already exists. Try logging in.'

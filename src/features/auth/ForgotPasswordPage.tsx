@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
             <b>Check your inbox</b>
             <small className="hint" style={{ marginTop: 4 }}>
               If {email.trim()} has an account, a reset link is on its way. While we’re testing, emails may not arrive. If yours doesn’t, ask the
-              HouseMate team to reset your password.
+              HouseMates team to reset your password.
             </small>
           </div>
         )}

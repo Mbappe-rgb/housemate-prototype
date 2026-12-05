@@ -33,11 +33,11 @@ export function PrivacyPage() {
       </div>
       <h1 className="prt">Your money. Your data.</h1>
       <p className="prp">
-        HouseMate doesn’t collect or process your personal data, and you’ll never connect a bank account or enter sensitive banking information.
+        HouseMates doesn’t collect or process your personal data, and you’ll never connect a bank account or enter sensitive banking information.
       </p>
       <div className="pcl">
         <Check on={understand} onToggle={() => setUnderstand(!understand)}>
-          I understand HouseMate doesn’t collect or process my data, and I won’t share banking details in the app.
+          I understand HouseMates doesn’t collect or process my data, and I won’t share banking details in the app.
         </Check>
         <Check on={agree} onToggle={() => setAgree(!agree)}>
           I agree to the <u>Privacy Policy</u> and <u>Terms of Use</u>.

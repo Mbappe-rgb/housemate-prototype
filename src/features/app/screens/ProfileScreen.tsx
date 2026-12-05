@@ -100,7 +100,7 @@ export function ProfileScreen() {
         <Choice emoji="🎨" label="Theme" sub="Pick your colours">
           <Segmented label="Theme" options={THEMES} value={normalizeTheme(settings.theme)} onChange={(theme) => save({ theme })} />
         </Choice>
-        <Choice emoji="🔤" label="Font" sub="Pick how HouseMate reads">
+        <Choice emoji="🔤" label="Font" sub="Pick how HouseMates reads">
           <Segmented label="Font" options={FONTS} value={font} onChange={setFont} />
         </Choice>
       </div>

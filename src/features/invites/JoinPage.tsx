@@ -169,7 +169,7 @@ function Problem({ kind }: { kind: string }) {
     <AuthPage title={`${p.emoji} ${p.title}`} subtitle={p.text}>
       <Spacer />
       <Link to="/" className="btn">
-        Go to HouseMate
+        Go to HouseMates
       </Link>
     </AuthPage>
   )
