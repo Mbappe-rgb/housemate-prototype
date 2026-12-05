@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { sendInviteEmails } from '../invites/sendInviteEmails'
-import { HouseContext, type House, type HouseActions, type JoinRequest, type Reminder, type Settings } from './house'
+import { HouseContext, type House, type HouseActions, type JoinRequest, type Notice, type NoticeKind, type Settings } from './house'
 import { useAuth } from '../../app/auth'
 import { supabase } from '../../lib/supabase'
 import { todayIn } from '../../lib/dates'
@@ -32,7 +32,7 @@ export function LiveHouseProvider({ children }: { children: ReactNode }) {
   const [members, setMembers] = useState<Member[] | null>(null)
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([])
-  const [reminders, setReminders] = useState<Reminder[]>([])
+  const [notifications, setNotifications] = useState<Notice[]>([])
   const [remindedToday, setRemindedToday] = useState<Record<string, string[]>>({})
   const [error, setError] = useState<string | null>(null)
   // Settings change on screen right away; the saved profile catches up
@@ -56,25 +56,42 @@ export function LiveHouseProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  // Reminders sent to me, and the ones I sent in the last day (so Remind shows "Reminded")
+  // My notifications, and the reminders I sent in the last day (so Remind shows "Reminded")
   const loadReminders = useCallback(async () => {
     if (!userId) return
     const since = new Date(Date.now() - 864e5).toISOString()
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('id, user_id, from_user, bill_id, created_at, read_at')
-      .or(`user_id.eq.${userId},and(from_user.eq.${userId},created_at.gte.${since})`)
-      .order('created_at', { ascending: false })
-      .limit(50)
-    if (error) return
-    setReminders(
-      data
-        .filter((n) => n.user_id === userId)
-        .map((n) => ({ id: n.id, billId: n.bill_id, fromId: n.from_user, createdAt: n.created_at, read: !!n.read_at })),
-    )
-    const sent: Record<string, string[]> = {}
-    for (const n of data) if (n.from_user === userId && n.bill_id) (sent[n.bill_id] ??= []).push(n.user_id)
-    setRemindedToday(sent)
+    const [mine, sentByMe] = await Promise.all([
+      supabase
+        .from('notifications')
+        .select('id, kind, from_user, bill_id, chore_id, data, created_at, read_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(100),
+      supabase
+        .from('notifications')
+        .select('user_id, bill_id')
+        .eq('from_user', userId)
+        .eq('kind', 'bill_reminder')
+        .gte('created_at', since),
+    ])
+    if (!mine.error)
+      setNotifications(
+        mine.data.map((n) => ({
+          id: n.id,
+          kind: n.kind as NoticeKind,
+          billId: n.bill_id,
+          choreId: n.chore_id,
+          fromId: n.from_user,
+          createdAt: n.created_at,
+          read: !!n.read_at,
+          data: (n.data ?? {}) as Notice['data'],
+        })),
+      )
+    if (!sentByMe.error) {
+      const sent: Record<string, string[]> = {}
+      for (const n of sentByMe.data) if (n.bill_id) (sent[n.bill_id] ??= []).push(n.user_id)
+      setRemindedToday(sent)
+    }
   }, [userId])
 
   useEffect(() => {
@@ -182,9 +199,13 @@ export function LiveHouseProvider({ children }: { children: ReactNode }) {
         toast(sent ? `Reminder sent to ${name ?? (sent === 1 ? '1 housemate' : `${sent} housemates`)}` : `${name ?? 'Everyone'} was already reminded today`)
         await loadReminders()
       },
-      markRemindersRead: async () => {
-        setReminders((all) => all.map((r) => ({ ...r, read: true })))
+      markAllRead: async () => {
+        setNotifications((all) => all.map((n) => ({ ...n, read: true })))
         await supabase.rpc('mark_notifications_read')
+      },
+      markRead: async (id) => {
+        setNotifications((all) => all.map((n) => (n.id === id ? { ...n, read: true } : n)))
+        await supabase.rpc('mark_notification_read', { p_id: id })
       },
       saveProfile: async (edit) => {
         if (!userId) return 'You’re not signed in.'
@@ -274,7 +295,7 @@ export function LiveHouseProvider({ children }: { children: ReactNode }) {
     },
     isAdmin,
     joinRequests: isAdmin ? joinRequests : [],
-    reminders,
+    notifications,
     remindedToday,
     actions,
   }

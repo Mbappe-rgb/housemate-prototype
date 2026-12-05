@@ -492,7 +492,9 @@ export type Database = {
       notifications: {
         Row: {
           bill_id: string | null
+          chore_id: string | null
           created_at: string
+          data: NonNullable<Json>
           from_user: string | null
           household_id: string
           id: string
@@ -503,7 +505,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bill_id?: string | null
+          chore_id?: string | null
           created_at?: string
+          data?: NonNullable<Json>
           from_user?: string | null
           household_id: string
           id?: string
@@ -513,7 +517,9 @@ export type Database = {
         }
         Update: {
           bill_id?: string | null
+          chore_id?: string | null
           created_at?: string
+          data?: NonNullable<Json>
           from_user?: string | null
           household_id?: string
           id?: string
@@ -527,6 +533,13 @@ export type Database = {
             columns: ["bill_id"]
             isOneToOne: false
             referencedRelation: "bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_chore_id_fkey"
+            columns: ["chore_id"]
+            isOneToOne: false
+            referencedRelation: "chores"
             referencedColumns: ["id"]
           },
           {
@@ -649,6 +662,10 @@ export type Database = {
         Args: { p_request: string }
         Returns: undefined
       }
+      add_due_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       attach_receipt: {
         Args: { p_bill: string; p_path: string }
         Returns: undefined
@@ -748,6 +765,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      mark_notification_read: { Args: { p_id: string }; Returns: undefined }
       mark_notifications_read: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -756,9 +774,22 @@ export type Database = {
         Args: { p_bill: string; p_sent: boolean }
         Returns: undefined
       }
+      member_ids: { Args: { p_household: string }; Returns: string[] }
       member_order: { Args: { h: string }; Returns: string[] }
       my_join_request: { Args: Record<PropertyKey, never>; Returns: Json }
       new_link_invite: { Args: { creator: string; h: string }; Returns: string }
+      notify: {
+        Args: {
+          p_bill: string
+          p_chore: string
+          p_data: Json
+          p_from: string
+          p_household: string
+          p_kind: string
+          p_users: string[]
+        }
+        Returns: undefined
+      }
       preview_invite: { Args: { p_token: string }; Returns: Json }
       receipt_path_parts: {
         Args: { p_name: string }

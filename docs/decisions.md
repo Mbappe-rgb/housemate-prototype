@@ -2,6 +2,17 @@
 
 Short record of product and technical decisions, newest first. Each one says what we chose and why.
 
+## 2026-12-05: Every household activity is a notification
+
+- **The bell lists everything that happens:** a share sent or confirmed, the provider paid, a new bill, a chore
+  given to someone or finished, and housemates joining or leaving. The database makes these with triggers, so every
+  screen and function is covered. The person who did it isn't notified.
+- **Filters:** All, Activity, Reminders (Remind, bills 2 days before, chores on the day) and Requests (join
+  requests, admin only). Unread counts show on the filters. Tapping a notification marks it read and opens the bill
+  or chore; **Mark all as read** clears the rest. Opening the bell no longer marks everything read.
+- **Activity never shows on Home.** Home keeps its cards for join requests and Remind only, and the bell's dot.
+- **Only Remind is emailed.** Activity stays in the app.
+
 ## 2026-12-03: Emails (Phase 7)
 
 Emails go through Resend from two Supabase Edge Functions. The Resend key and sender address are Supabase

@@ -46,13 +46,32 @@ export type JoinRequest = {
   createdAt: string
 }
 
-/** A reminder someone sent me ("Moyin reminded you about Internet"). */
-export type Reminder = {
+/** Activity in the household (Notifications → Activity) */
+export const ACTIVITY_KINDS = [
+  'share_sent',
+  'share_paid',
+  'provider_paid',
+  'bill_added',
+  'chore_assigned',
+  'chore_done',
+  'member_joined',
+  'member_left',
+] as const
+/** Nudges about what's due (Notifications → Reminders) */
+export const REMINDER_KINDS = ['bill_reminder', 'bill_due', 'chore_due'] as const
+export type NoticeKind = (typeof ACTIVITY_KINDS)[number] | (typeof REMINDER_KINDS)[number]
+
+/** One notification for me. data holds names and amounts as they were at the time. */
+export type Notice = {
   id: string
+  kind: NoticeKind
   billId: string | null
+  choreId: string | null
+  /** who did it (null for automatic due reminders) */
   fromId: string | null
   createdAt: string
   read: boolean
+  data: { title?: string; emoji?: string | null; amount_cents?: number; due_date?: string; name?: string; is_payer?: boolean }
 }
 
 export type HouseActions = {
@@ -85,7 +104,10 @@ export type HouseActions = {
   /** resolves to an error message, or null when saved */
   saveProfile: (edit: ProfileEdit) => Promise<string | null>
   saveSettings: (change: Partial<Settings>) => void
-  markRemindersRead: () => void
+  /** Notifications → Mark all as read */
+  markAllRead: () => void
+  /** tapping one notification */
+  markRead: (id: string) => void
   /** admin must name a new admin when others remain; resolves to an error message or null */
   leaveHousehold: (newAdminId?: string) => Promise<string | null>
   removeMember: (memberId: string) => Promise<string | null>
@@ -111,8 +133,8 @@ export type House = {
   isAdmin: boolean
   /** pending requests to join (only loaded for the admin) */
   joinRequests: JoinRequest[]
-  /** reminders sent to me */
-  reminders: Reminder[]
+  /** my notifications, newest first: activity and reminders */
+  notifications: Notice[]
   /** who I've reminded in the last day, per bill: remindedToday[billId] has memberId */
   remindedToday: Record<string, string[]>
   actions: HouseActions
