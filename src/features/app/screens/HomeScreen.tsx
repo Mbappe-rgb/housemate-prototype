@@ -105,8 +105,9 @@ export function HomeScreen() {
   const dueSoon = sortByDue(house.bills.filter((b) => isTodo(b, me) || (b.payerId === me && toConfirm(b).length))).slice(0, 4)
   const myChores = house.chores.filter((c) => c.assigneeId === me && !c.doneAt && c.dueDate <= addDays(house.today, 1)).slice(0, 2)
 
-  const unreadReminders = house.reminders.filter((r) => !r.read)
-  const alerts = house.joinRequests.length + unreadReminders.length
+  // Only payer reminders get a card on Home; all activity stays in the bell
+  const unreadReminders = house.notifications.filter((n) => !n.read && n.kind === 'bill_reminder')
+  const alerts = house.joinRequests.length + house.notifications.filter((n) => !n.read).length
   const firstReminder = unreadReminders[0]
   const reminderBill = firstReminder?.billId ? house.bills.find((b) => b.id === firstReminder.billId) : undefined
 

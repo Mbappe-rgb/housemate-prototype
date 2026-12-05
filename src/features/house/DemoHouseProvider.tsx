@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { HouseContext, type House, type HouseActions, type JoinRequest, type NewBill, type Reminder } from './house'
+import { HouseContext, type House, type HouseActions, type JoinRequest, type NewBill, type Notice } from './house'
 import { DEMO_MEMBERS, demoBills, demoChores, type DemoState } from './demoData'
 import { stillUnpaid, withNewPayer, type Bill, type Share } from '../../lib/bills'
 import { splitEqual } from '../../lib/money'
@@ -13,9 +13,19 @@ const demoCode = () => Array.from({ length: 12 }, () => CODE_LETTERS[Math.floor(
 const SAMPLE_REQUESTS: JoinRequest[] = [
   { id: 'req-tomi', userId: 'tomi', name: 'Tomi', hue: hueFromName('Tomi'), email: 'tomi@example.com', createdAt: '2026-01-01T00:00:00Z' },
 ]
-const SAMPLE_REMINDERS: Reminder[] = [
-  // two hours before the demo opens, so it reads "2 h ago"
-  { id: 'rem-1', billId: 'internet', fromId: 'ola', createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(), read: false },
+// Times are counted back from when the demo opens
+const ago = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString()
+const notice = (id: string, kind: Notice['kind'], fromId: string | null, hours: number, read: boolean, data: Notice['data'], billId: string | null = null, choreId: string | null = null): Notice => ({
+  id, kind, billId, choreId, fromId, createdAt: ago(hours), read, data,
+})
+const SAMPLE_NOTICES: Notice[] = [
+  notice('n-1', 'share_sent', 'ola', 0.5, false, { title: 'Hydro', emoji: '⚡', amount_cents: 4820 }, 'hydro'),
+  notice('n-2', 'bill_reminder', 'ola', 2, false, { title: 'Internet', emoji: '🌐', amount_cents: 12000 }, 'internet'),
+  notice('n-3', 'chore_done', 'dave', 5, false, { title: 'Take out the trash', emoji: '🗑️' }),
+  notice('n-4', 'bill_added', 'bankole', 26, true, { title: 'Rent', emoji: '🏠', amount_cents: 320000 }, 'rent'),
+  notice('n-5', 'share_paid', 'bankole', 30, true, { title: 'Water', emoji: '💧', amount_cents: 7200 }, 'water'),
+  notice('n-6', 'provider_paid', 'bankole', 52, true, { title: 'Rent', emoji: '🏠', amount_cents: 320000 }, 'rent'),
+  notice('n-7', 'member_joined', 'dave', 75, true, { name: 'Dave' }),
 ]
 const now = () => new Date().toISOString()
 
@@ -39,7 +49,7 @@ export function DemoHouseProvider({
   const [members, setMembers] = useState(DEMO_MEMBERS)
   const [inviteCode, setInviteCode] = useState('WEBR7K4QM2XP')
   const [joinRequests, setJoinRequests] = useState(SAMPLE_REQUESTS)
-  const [reminders, setReminders] = useState(SAMPLE_REMINDERS)
+  const [notifications, setNotifications] = useState(SAMPLE_NOTICES)
   const [reminded, setReminded] = useState<Record<string, string[]>>({})
   const [notify, setNotify] = useState({ notifyEnabled: true, notifyBills: true, notifyChores: true })
   const me = members[0]
@@ -157,7 +167,8 @@ export function DemoHouseProvider({
         if (change.theme) onTheme(change.theme)
         setNotify((n) => ({ ...n, ...Object.fromEntries(Object.entries(change).filter(([k]) => k !== 'theme')) }))
       },
-      markRemindersRead: () => setReminders((all) => all.map((r) => ({ ...r, read: true }))),
+      markAllRead: () => setNotifications((all) => all.map((n) => ({ ...n, read: true }))),
+      markRead: (id) => setNotifications((all) => all.map((n) => (n.id === id ? { ...n, read: true } : n))),
       leaveHousehold: async () => {
         toast('In the demo you can’t really leave')
         return null
@@ -201,7 +212,7 @@ export function DemoHouseProvider({
     settings: { theme, ...notify },
     isAdmin: true,
     joinRequests,
-    reminders,
+    notifications,
     remindedToday: reminded,
     actions,
   }

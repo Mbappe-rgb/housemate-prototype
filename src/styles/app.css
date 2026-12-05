@@ -939,3 +939,21 @@ button.tg { cursor: pointer; padding: 8px 12px; }
 .fpick > span { color: var(--mute); font-size: 15px; }
 .fpick .sel { width: auto; max-width: 60%; padding: 10px 38px 10px 14px; font-size: 15px; font-weight: 600; background-position: right 12px center; }
 .fgrp.fsep { margin-top: 14px; }
+
+/* Notifications: filter pills, Mark all as read, cards grouped by day */
+.nfl { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 4px; padding: 2px 16px 6px; scrollbar-width: none; }
+.nfl::-webkit-scrollbar { display: none; }
+.nfl button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.nfl button.on { background: var(--acc); color: #fff; }
+[data-theme='night'] .nfl button.on { color: #0b0b0b; }
+.nmk { display: flex; justify-content: flex-end; margin: 4px 2px -6px; }
+.nmk .lk2b { font-size: 14px; }
+.nday { font-size: 15px; font-weight: 700; color: var(--ink); margin: 18px 4px 10px; }
+.ntc { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); padding: 14px 14px 14px 12px; margin-bottom: 10px; font: inherit; cursor: pointer; }
+.nic { flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; font-size: 19px; color: var(--acc); }
+.ntx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ntx b { font-size: 16px; }
+.ntx span { font-size: 14px; line-height: 1.4; color: var(--mute); white-space: normal; }
+.ntx small { font-size: 13px; color: var(--faint); margin-top: 2px; }
+.ntc:not(.new) .ntx b { font-weight: 600; }
+.ndot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); align-self: center; }
