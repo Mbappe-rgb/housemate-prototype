@@ -52,6 +52,7 @@ export const ACTIVITY_KINDS = [
   'share_paid',
   'provider_paid',
   'bill_added',
+  'chore_added',
   'chore_assigned',
   'chore_done',
   'member_joined',
@@ -71,7 +72,15 @@ export type Notice = {
   fromId: string | null
   createdAt: string
   read: boolean
-  data: { title?: string; emoji?: string | null; amount_cents?: number; due_date?: string; name?: string; is_payer?: boolean }
+  data: {
+    title?: string
+    emoji?: string | null
+    amount_cents?: number
+    due_date?: string
+    name?: string
+    assignee_name?: string | null
+    is_payer?: boolean
+  }
 }
 
 export type HouseActions = {

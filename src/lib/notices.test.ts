@@ -24,6 +24,9 @@ describe('notices', () => {
     expect(noticeText(n('bill_due', { title: 'Hydro', amount_cents: 19280, due_date: '2026-12-06', is_payer: true }), null, 'Home').body).toBe(
       'Pay $192.80 to the service provider for Hydro by Dec 6.',
     )
+    expect(noticeText(n('chore_added', { title: 'Dishes', assignee_name: 'Dave', due_date: '2026-12-07' }), 'Moyin', 'Home').body).toBe(
+      'Moyin added Dishes for Dave, due Dec 7.',
+    )
     // someone who left is named from the saved data
     expect(noticeText(n('member_left', { name: 'Dave' }), null, 'Maple House').body).toBe('Dave left Maple House.')
   })

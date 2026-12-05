@@ -42,6 +42,7 @@ const KIND_ICON: Record<Notice['kind'], IconName> = {
   share_paid: 'check',
   provider_paid: 'receipt',
   bill_added: 'bill',
+  chore_added: 'chore',
   chore_assigned: 'chore',
   chore_done: 'check',
   member_joined: 'household',
@@ -94,7 +95,10 @@ export function NotificationsPage({ onClose }: { onClose: () => void }) {
     ['reminders', 'Reminders', unread('reminders')],
     ['requests', 'Requests', joinRequests.length],
   ]
-  const shown = filter === 'requests' ? [] : notifications.filter((n) => filter === 'all' || noticeGroup(n) === filter)
+  const shown =
+    filter === 'requests'
+      ? []
+      : notifications.filter((n) => filter === 'all' || noticeGroup(n) === filter).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const showRequests = (filter === 'all' || filter === 'requests') && joinRequests.length > 0
   const anyUnread = notifications.some((n) => !n.read)
   const days = (['Today', 'Yesterday', 'Earlier'] as const)

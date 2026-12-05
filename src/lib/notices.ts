@@ -23,6 +23,11 @@ export function noticeText(n: Notice, fromName: string | null, household: string
       return { title: 'Bill paid', body: `${who} paid ${amount ? `${amount} ` : ''}to the service provider for ${what}.` }
     case 'bill_added':
       return { title: 'New bill', body: `${who} added ${what}${amount ? `, ${amount}` : ''}${due ? `, due ${due}` : ''}.` }
+    case 'chore_added':
+      return {
+        title: 'New chore',
+        body: `${who} added ${what}${n.data.assignee_name ? ` for ${n.data.assignee_name}` : ''}${due ? `, due ${due}` : ''}.`,
+      }
     case 'chore_assigned':
       return { title: 'New chore for you', body: `${who} gave you ${what}${due ? `, due ${due}` : ''}.` }
     case 'chore_done':

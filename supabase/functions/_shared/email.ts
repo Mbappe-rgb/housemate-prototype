@@ -61,7 +61,7 @@ export function layout(l: Layout): { html: string; text: string } {
 <span style="display:none;max-height:0;overflow:hidden">${esc(l.preview)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f6;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;padding:28px 24px">
-<tr><td style="font-size:15px;font-weight:700;letter-spacing:-.2px;padding-bottom:20px">🏠 HouseMate</td></tr>
+<tr><td style="padding-bottom:22px"><img src="${APP_URL}/brand/email-wordmark.png" width="140" height="20" alt="HouseMates" style="display:block;border:0;width:140px;height:auto"></td></tr>
 <tr><td style="font-size:22px;font-weight:700;line-height:1.3;padding-bottom:12px">${l.heading}</td></tr>
 ${l.lines.map((p) => `<tr><td style="font-size:16px;line-height:1.5;color:#3c3f47;padding-bottom:10px">${p}</td></tr>`).join('')}
 <tr><td style="padding:16px 0 4px"><a href="${esc(l.button.url)}" style="display:inline-block;background:#15161a;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 24px;border-radius:999px">${esc(l.button.label)}</a></td></tr>

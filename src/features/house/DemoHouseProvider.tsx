@@ -22,6 +22,7 @@ const SAMPLE_NOTICES: Notice[] = [
   notice('n-1', 'share_sent', 'ola', 0.5, false, { title: 'Hydro', emoji: '⚡', amount_cents: 4820 }, 'hydro'),
   notice('n-2', 'bill_reminder', 'ola', 2, false, { title: 'Internet', emoji: '🌐', amount_cents: 12000 }, 'internet'),
   notice('n-3', 'chore_done', 'dave', 5, false, { title: 'Take out the trash', emoji: '🗑️' }),
+  notice('n-8', 'chore_added', 'bankole', 3, false, { title: 'Clean the bathroom', emoji: '🛁', assignee_name: 'Dave' }),
   notice('n-4', 'bill_added', 'bankole', 26, true, { title: 'Rent', emoji: '🏠', amount_cents: 320000 }, 'rent'),
   notice('n-5', 'share_paid', 'bankole', 30, true, { title: 'Water', emoji: '💧', amount_cents: 7200 }, 'water'),
   notice('n-6', 'provider_paid', 'bankole', 52, true, { title: 'Rent', emoji: '🏠', amount_cents: 320000 }, 'rent'),
