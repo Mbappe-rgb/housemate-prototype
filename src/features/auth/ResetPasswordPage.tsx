@@ -7,20 +7,40 @@ import { LoadingScreen } from '../../components/LoadingScreen'
 import { useAuth } from '../../app/auth'
 import { AuthPage, FormError, Spacer } from './AuthLayout'
 
-/** Opened from the reset email. Supabase signs them in from the link, then they pick a new password. */
+/** What the reset email link brought with it, read once when the page opens. */
+function readLink() {
+  const query = new URLSearchParams(window.location.search)
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  return {
+    // Our email template links here with ?token_hash=…&type=recovery. The code is only used when they press Save,
+    // so mail apps that open links to scan them can't use it up first, and it works in any browser.
+    tokenHash: query.get('type') === 'recovery' ? query.get('token_hash') : null,
+    // Supabase sends people back with #error_description=… when a link is old or already used
+    linkError: hash.get('error_description') ?? query.get('error_description'),
+  }
+}
+
+/** Opened from the reset email. They pick a new password, then they're signed in. */
 export function ResetPasswordPage() {
   const auth = useAuth()
   const navigate = useNavigate()
+  const [link] = useState(readLink)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [expired, setExpired] = useState(false)
+  // set once the link's code is used, so a retry (say, after a too-weak password) doesn't use it twice
+  const [verified, setVerified] = useState(false)
 
-  if (auth.loading) return <LoadingScreen />
+  if (auth.loading && !link.tokenHash) return <LoadingScreen />
 
-  if (!auth.session) {
+  // Either the link carries a code we use on Save, or Supabase already signed them in from it.
+  const canReset = !expired && (link.tokenHash !== null || (auth.session !== null && !link.linkError))
+
+  if (!canReset) {
     return (
-      <AuthPage title="Link expired" subtitle="This reset link is invalid or has expired. Request a new one.">
+      <AuthPage title="Link expired" subtitle="This reset link is old or has already been used. Reset links work once, for one hour.">
         <Spacer />
         <Link to="/forgot-password" className="btn">
           Send a new link
@@ -35,6 +55,14 @@ export function ResetPasswordPage() {
     if (password.length < 8) return setError('Use at least 8 characters for your password.')
     if (password !== confirm) return setError('The two passwords don’t match.')
     setBusy(true)
+    if (link.tokenHash && !verified) {
+      const { error: linkError } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: 'recovery' })
+      if (linkError) {
+        setBusy(false)
+        return setExpired(true)
+      }
+      setVerified(true)
+    }
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
     if (error) return setError(friendlyAuthError(error))

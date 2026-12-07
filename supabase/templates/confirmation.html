@@ -1,0 +1,13 @@
+<!doctype html>
+<html><body style="margin:0;background:#f7f6ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;color:#171a18">
+<span style="display:none;max-height:0;overflow:hidden">Confirm your email to finish signing up.</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6ef;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;padding:28px 24px">
+<tr><td style="padding-bottom:22px"><img src="https://housemate-prototype.vercel.app/brand/email-wordmark.png" width="140" height="20" alt="HouseMates" style="display:block;border:0;width:140px;height:auto"></td></tr>
+<tr><td style="font-size:22px;font-weight:700;line-height:1.3;padding-bottom:12px">Confirm your email</td></tr>
+<tr><td style="font-size:16px;line-height:1.5;color:#3d403e;padding-bottom:10px">Welcome to HouseMates! Tap the button to confirm {{ .Email }} and finish signing up.</td></tr>
+<tr><td style="padding:16px 0 4px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#043f1f;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 24px;border-radius:999px">Confirm my email</a></td></tr>
+<tr><td style="font-size:13px;line-height:1.5;color:#6b6f6c;padding-top:18px">If the button doesn’t work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#043f1f;word-break:break-all">{{ .ConfirmationURL }}</a></td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px"><tr><td style="font-size:12px;line-height:1.5;color:#6b6f6c;padding:16px 8px;text-align:center">Didn’t sign up for HouseMates? You can ignore this email.</td></tr></table>
+</td></tr></table></body></html>

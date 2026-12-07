@@ -92,6 +92,15 @@ npx supabase functions deploy send-emails send-invite-email
 Each reminder email is recorded in `reminders_sent`, so it goes out once. The worker's logs are in the Supabase
 dashboard under Edge Functions.
 
+**Sign-up and password emails** are Supabase Auth's own. Their designs live in `supabase/templates`; paste each
+file into Dashboard → Authentication → Emails (Reset password, Confirm sign up). Under Authentication → URL
+Configuration, Site URL must be `https://housemate-prototype.vercel.app` and Redirect URLs must include
+`https://housemate-prototype.vercel.app/**`, or email links fall back to the Site URL.
+
+**Staying out of spam:** the Resend domain's DNS records (DKIM `resend._domainkey.mail`, and the `send.mail` MX and
+SPF records) must stay published at the domain's DNS host, plus a DMARC record at `_dmarc`. Resend → Domains shows
+whether they're verified.
+
 ## Folder layout
 
 ```
