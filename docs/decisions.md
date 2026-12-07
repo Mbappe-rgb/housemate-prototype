@@ -2,6 +2,12 @@
 
 Short record of product and technical decisions, newest first. Each one says what we chose and why.
 
+## 2026-12-06: Password reset links verify on Save
+
+The reset email links to `/reset-password?token_hash=…&type=recovery`. The page uses the code only when the person
+presses Save, so mail apps that open links to scan them can't use it up, and the link works in any browser. Links
+that Supabase already signed in from (the default email) still work.
+
 ## 2026-12-05: Every household activity is a notification
 
 - **The bell lists everything that happens:** a share sent or confirmed, the provider paid, a new bill, a chore
