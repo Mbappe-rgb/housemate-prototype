@@ -92,7 +92,9 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error('send-emails', e)
     await supabase.rpc('release_emails', { p_ids: due.map((d) => d.id) })
-    return json({ error: 'send_failed' }, 502)
+    // Only the database's pg_net call reads this reply (it needs the worker secret), so Resend's reason is safe to
+    // include. It shows up in net._http_response, the quickest place to see why emails stopped.
+    return json({ error: 'send_failed', detail: String(e instanceof Error ? e.message : e).slice(0, 300) }, 502)
   }
   return json({ sent: due.length })
 })
